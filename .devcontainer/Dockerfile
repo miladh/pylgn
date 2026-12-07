@@ -1,4 +1,4 @@
-FROM mcr.microsoft.com/devcontainers/python:3.14
+FROM mcr.microsoft.com/devcontainers/python:3.15
 
 # uv builds the project environment (.venv) from pyproject.toml and uv.lock.
 # Copied from uv's official image, so Dependabot can keep the version current.

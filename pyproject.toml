@@ -54,9 +54,5 @@ skip_covered = true
 fail_under = 78
 
 [tool.pytest.ini_options]
+# The marks are registered in pylgn/tests/conftest.py, which ships with the tests
 addopts = ["--strict-markers"]
-markers = [
-    "core: builds and runs a network end to end through the core API",
-    "network: full-network responses checked against stored reference values",
-    "system: responses checked against analytical solutions",
-]

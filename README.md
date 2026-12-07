@@ -22,6 +22,7 @@ pyLGN is a visual stimulus-driven simulator of spatiotemporal cell responses in 
 In this example a natural image is used as stimulus to stimulate a layer of (ON-center) ganglion cells. The static image is shown in 80 ms after a 40 ms delay, and the response of the ganglion cells is shown as a heatmap from blue to red (low to high response).
 
 ```python
+import matplotlib.pyplot as plt
 import pylgn
 import pylgn.kernels as kernel
 import quantities as pq
@@ -49,9 +50,10 @@ network.set_stimulus(stimulus)
 network.compute_response(ganglion)
 
 # visualize
-pylgn.plot.animate_cube(
+anim = pylgn.plot.animate_cube(
     ganglion.response, title="Ganglion cell responses", dt=integrator.dt.rescale("ms")
 )
+plt.show()
 ```
 
 Run it from the [examples](https://github.com/miladh/pylgn/tree/main/examples) folder, where the image is. The image is a "cameraman" photo by Lav Varshney, released as CC0 and taken from [scikit-image](https://scikit-image.org).

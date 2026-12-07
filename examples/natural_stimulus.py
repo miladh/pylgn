@@ -1,3 +1,4 @@
+import matplotlib.pyplot as plt
 import quantities as pq
 
 import pylgn
@@ -27,6 +28,7 @@ network.set_stimulus(stimulus)
 network.compute_response(ganglion)
 
 # visualize
-pylgn.plot.animate_cube(
+anim = pylgn.plot.animate_cube(
     ganglion.response, title="Ganglion cell responses", dt=integrator.dt.rescale("ms")
 )
+plt.show()

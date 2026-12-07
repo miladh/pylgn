@@ -23,6 +23,7 @@ The complete code and a step-by-step explanation is given below:
 
 .. code-block:: python
 
+          import matplotlib.pyplot as plt
           import pylgn
           import pylgn.kernels.spatial as spl
           import pylgn.kernels.temporal as tpl
@@ -56,7 +57,8 @@ The complete code and a step-by-step explanation is given below:
           network.compute_response(relay)
 
           # visualize
-          pylgn.plot.animate_cube(relay.response, title="Relay cell response")
+          anim = pylgn.plot.animate_cube(relay.response, title="Relay cell response")
+          plt.show()
 
 
 Create network
@@ -162,9 +164,13 @@ In this example we use frequencies from these arrays:
 
 Compute response
 ''''''''''''''''
-The lines below computes the response of the relay cells and animate their activity over time:
+The lines below compute the response of the relay cells and animate their activity over time.
+Keep the animation in a variable until it has been shown:
 
 .. code-block:: python
 
+          import matplotlib.pyplot as plt
+
           network.compute_response(relay)
-          pylgn.plot.animate_cube(relay.response)
+          anim = pylgn.plot.animate_cube(relay.response)
+          plt.show()

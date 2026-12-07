@@ -1,3 +1,4 @@
+import matplotlib.pyplot as plt
 import quantities as pq
 
 import pylgn
@@ -36,7 +37,7 @@ rates = tls.scale_rates(rates, 60 * pq.Hz)
 spike_trains = tls.generate_spike_train(rates, integrator.times)
 
 # visualize
-pylgn.plot.animate_spike_activity(
+anim = pylgn.plot.animate_spike_activity(
     spike_trains,
     times=integrator.times,
     positions=integrator.positions,
@@ -44,3 +45,4 @@ pylgn.plot.animate_spike_activity(
 )
 
 pylgn.plot.raster_plot(spike_trains.flatten()[::200])
+plt.show()

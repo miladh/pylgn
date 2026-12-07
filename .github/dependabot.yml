@@ -6,6 +6,9 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    # Update uv.lock only: the minimums in pyproject.toml are the oldest
+    # versions that work, so newer releases shouldn't raise them
+    versioning-strategy: lockfile-only
     groups:
       python-packages:
         patterns: ["*"]

@@ -45,6 +45,20 @@ jobs:
           token: ${{ secrets.CODECOV_TOKEN }}
           files: coverage.xml
 
+  lowest:
+    name: Lowest versions
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+        with:
+          python-version: "3.12"
+          cache-suffix: lowest
+      # Installs the oldest version of each dependency that pyproject.toml
+      # allows, to check that those minimums still work
+      - run: uv sync --resolution lowest-direct
+      - run: uv run --no-sync pytest
+
   lint:
     name: Lint
     runs-on: ubuntu-latest

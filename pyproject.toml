@@ -3,7 +3,7 @@ requires = ["hatchling>=1.27"]
 build-backend = "hatchling.build"
 
 [project]
-name = "pylgn"
+name = "cinpla-pylgn"
 version = "0.92"
 description = "Simulator of neural activity in the early visual system: retina, LGN and visual cortex"
 readme = "README.md"
@@ -35,6 +35,10 @@ docs = [
 Documentation = "https://pylgn.readthedocs.io"
 Source = "https://github.com/miladh/pylgn"
 Paper = "https://doi.org/10.1371/journal.pcbi.1006156"
+
+# The code is in pylgn/, not in cinpla_pylgn/ as the package name would suggest
+[tool.hatch.build.targets.wheel]
+packages = ["pylgn"]
 
 [tool.pytest.ini_options]
 addopts = ["--strict-markers"]

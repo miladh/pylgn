@@ -74,7 +74,7 @@ def raster_plot(
     """
     fig, ax = plt.subplots()
     ax.eventplot(
-        np.array(data),
+        data,
         colors=colors,
         lineoffsets=lineoffsets,
         linelengths=linelengths,
@@ -114,7 +114,9 @@ def animate_cube(
 
     vmin : quantity scalar/float, optional, default: cube.min()
 
-    vmin : quantity scalar/float, optional, default: cube.max()
+    vmax : quantity scalar/float, optional, default: cube.max()
+
+    cmap : str, optional, default: "RdBu_r"
 
     save_anim : bool, optional, default: False
 
@@ -124,8 +126,8 @@ def animate_cube(
 
     """
     fig = plt.figure()
-    vmin = vmin or cube.min()
-    vmax = vmax or cube.max()
+    vmin = cube.min() if vmin is None else vmin
+    vmax = cube.max() if vmax is None else vmax
     plt.title("") if title is None else plt.title(title)
 
     def init():

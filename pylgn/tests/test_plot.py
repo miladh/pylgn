@@ -1,4 +1,5 @@
 import matplotlib
+import matplotlib.pyplot as plt
 import numpy as np
 import pytest
 import quantities as pq
@@ -25,3 +26,23 @@ def test_animate_cube_renders_every_frame(tmp_path):
     )
 
     assert gif.stat().st_size > 0
+
+
+@pytest.mark.filterwarnings("ignore:FigureCanvasAgg is non-interactive")
+def test_animate_cube_keeps_zero_limits(tmp_path):
+    cube = np.linspace(-1, 1, 2 * 4 * 4).reshape(2, 4, 4)
+
+    anim = pylgn.plot.animate_cube(cube, vmin=0.0, vmax=0.5)
+    anim.save(str(tmp_path / "cube.gif"), writer="pillow")
+
+    norm = plt.gcf().axes[0].images[0].norm
+    assert (norm.vmin, norm.vmax) == (0.0, 0.5)
+
+
+@pytest.mark.filterwarnings("ignore:FigureCanvasAgg is non-interactive")
+def test_raster_plot_takes_spike_trains_of_different_lengths():
+    spike_trains = [np.array([1.0, 2.0, 3.0]) * pq.ms, np.array([2.5]) * pq.ms]
+
+    _, ax = pylgn.plot.raster_plot(spike_trains)
+
+    assert len(ax.collections) == 2

@@ -1,3 +1,5 @@
+import functools
+
 import numpy as np
 import pytest
 import quantities as pq
@@ -136,3 +138,46 @@ def test_kernel_without_captured_variables():
 def test_descriptive_neuron_needs_kernel():
     with pytest.raises(ValueError, match="needs a kernel"):
         pylgn.Network().create_descriptive_neuron()
+
+
+def _response_with(kernel):
+    network = pylgn.Network()
+    integrator = network.create_integrator(nt=2, nr=3, dt=1 * pq.ms, dr=0.1 * pq.deg)
+    neuron = network.create_descriptive_neuron(kernel=kernel)
+    # A grating with stripes, so the response depends on the spatial kernel's shape
+    wavenumber = integrator.spatial_angular_freqs[1]
+    network.set_stimulus(
+        pylgn.stimulus.create_fullfield_grating_ft(wavenumber=wavenumber)
+    )
+    network.compute_response(neuron)
+    # Plain numbers, since np.allclose can't compare quantities
+    return neuron.response.magnitude
+
+
+def test_kernel_as_callable_object():
+    # A kernel can be any callable, not only a function
+    class Gauss:
+        def __call__(self, kx, ky):
+            return spl.create_gauss_ft()(kx, ky)
+
+    def gauss_with_unused_param(kx, ky, a):
+        return spl.create_gauss_ft()(kx, ky)
+
+    expected = _response_with((spl.create_gauss_ft(), tpl.create_delta_ft()))
+    from_object = _response_with((Gauss(), tpl.create_delta_ft()))
+    from_partial = _response_with(
+        (functools.partial(gauss_with_unused_param, a=1), tpl.create_delta_ft())
+    )
+    assert np.allclose(from_object, expected)
+    assert np.allclose(from_partial, expected)
+
+
+def test_spatial_kernel_with_w_in_a_parameter_name():
+    # Only a parameter named exactly "w" marks the temporal kernel
+    def gauss(kx, ky, width=0.5 * pq.deg):
+        return spl.create_gauss_ft(a=width)(kx, ky)
+
+    delta = tpl.create_delta_ft()
+    expected = _response_with((spl.create_gauss_ft(a=0.5 * pq.deg), delta))
+    assert np.allclose(_response_with((gauss, delta)), expected)
+    assert np.allclose(_response_with((delta, gauss)), expected)

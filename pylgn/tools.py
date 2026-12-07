@@ -44,8 +44,7 @@ def scale_rates(
             f"rates (unit: {rates.units}) and target rate (unit: {target_population_rate.units}) must have same unit"
         )
 
-    rates *= target_population_rate / np.mean(rates)
-    return rates
+    return rates * (target_population_rate / np.mean(rates))
 
 
 def nonstationary_poisson(times: QuantityArray, rate: QuantityArray) -> np.ndarray:

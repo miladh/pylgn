@@ -1,3 +1,4 @@
+import numpy as np
 import pytest
 import quantities as pq
 
@@ -25,6 +26,7 @@ def test_scale_rates():
     rates = np.array([0, 1, 2, 3, 4]) * pq.Hz
     scaled_rates = scale_rates(rates, 10 * pq.Hz)
     assert (5.0 * np.array([0, 1, 2, 3, 4]) * pq.Hz == scaled_rates).all()
+    assert (rates == np.array([0, 1, 2, 3, 4]) * pq.Hz).all()
 
     scaled_rates = scale_rates(rates, 1 * pq.Hz)
     assert (0.5 * np.array([0, 1, 2, 3, 4]) * pq.Hz == scaled_rates).all()

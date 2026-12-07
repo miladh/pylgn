@@ -574,11 +574,8 @@ def create_natural_image(
         stim = np.zeros([Nt, Nx, Ny])
 
         for i, filename in enumerate(filenames):
-            im = (
-                Image.open(filename)
-                .convert("L")
-                .transpose(Image.Transpose.FLIP_TOP_BOTTOM)
-            )
+            with Image.open(filename) as image:
+                im = image.convert("L").transpose(Image.Transpose.FLIP_TOP_BOTTOM)
             t_start = delay + i * (delay + duration)
             t_stop = (i + 1) * (duration + delay)
             stim += np.array(im.resize((Ny, Nx))) * (
@@ -626,37 +623,34 @@ def create_natural_movie(filename: str) -> StimulusFunction:
         """
         from PIL import Image
 
-        im = Image.open(filename)
-        duration = (
-            im.info["duration"] * pq.ms if im.info["duration"] != 0 else 30 * pq.ms
-        )
-
         Nt = t.shape[0]
         Nx = x.shape[2]
         Ny = y.shape[1]
 
         stim = np.zeros([Nt, Ny, Nx])
-        t_map = (t.flatten().rescale("ms") / duration).astype(int)
-        t_map = t_map[1:] - t_map[:-1]
-        for i, ti in enumerate(t_map):
-            try:
-                im.seek(im.tell() + ti)
-            except EOFError:
-                break
-            frame = (
-                im.convert("L")
-                .transpose(Image.Transpose.FLIP_TOP_BOTTOM)
-                .resize((Ny, Nx))
-            )
-            stim[i, :, :] = np.array(frame)
-            stim[i, :, :] = (
-                2
-                * (
-                    (stim[i, :, :] - stim[i, :, :].min())
-                    / (stim[i, :, :].max() - stim[i, :, :].min())
+        with Image.open(filename) as im:
+            duration = (im.info.get("duration") or 30) * pq.ms
+            t_map = (t.flatten().rescale("ms") / duration).astype(int)
+            t_map = t_map[1:] - t_map[:-1]
+            for i, ti in enumerate(t_map):
+                try:
+                    im.seek(im.tell() + ti)
+                except EOFError:
+                    break
+                frame = (
+                    im.convert("L")
+                    .transpose(Image.Transpose.FLIP_TOP_BOTTOM)
+                    .resize((Ny, Nx))
                 )
-                - 1
-            )
+                stim[i, :, :] = np.array(frame)
+                stim[i, :, :] = (
+                    2
+                    * (
+                        (stim[i, :, :] - stim[i, :, :].min())
+                        / (stim[i, :, :].max() - stim[i, :, :].min())
+                    )
+                    - 1
+                )
 
         return stim
 

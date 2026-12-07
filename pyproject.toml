@@ -21,6 +21,7 @@ dependencies = [
 
 [dependency-groups]
 dev = [
+    "coverage>=7.18.0",
     "ipython",
     "pytest",
     "ruff>=0.17.6",
@@ -39,6 +40,18 @@ Paper = "https://doi.org/10.1371/journal.pcbi.1006156"
 # The code is in pylgn/, not in cinpla_pylgn/ as the package name would suggest
 [tool.hatch.build.targets.wheel]
 packages = ["pylgn"]
+
+# Coverage of the library code by the tests: uv run coverage run -m pytest
+[tool.coverage.run]
+source = ["pylgn"]
+omit = ["pylgn/tests/*"]
+branch = true
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = true
+# CI fails below this. Raise it as tests are added.
+fail_under = 78
 
 [tool.pytest.ini_options]
 addopts = ["--strict-markers"]

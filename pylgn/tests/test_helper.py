@@ -1,6 +1,12 @@
+import numpy as np
 import quantities as pq
 
-from pylgn.helper import *
+from pylgn.helper import (
+    find_nearest,
+    first_kind_bessel,
+    heaviside,
+    kronecker_delta,
+)
 
 
 def test_heaviside():
@@ -52,14 +58,14 @@ def test_first_kind_bessel():
     assert first_kind_bessel(3.83170597020751) < 1e-12
 
 
-def test_find_nearst():
+def test_find_nearest():
     A = np.array([0, 1, 2, 3, 4, 5])
     v_A = 2.3
-    assert find_nearst(A, v_A) == 2
+    assert find_nearest(A, v_A) == 2
 
     B = np.array([-2.3, 5.2, 8.2, 1.1, 2.67, -3.2])
     v_B = -2.4
-    assert find_nearst(B, v_B) == -2.3
+    assert find_nearest(B, v_B) == -2.3
 
     C = np.array(
         [
@@ -75,7 +81,7 @@ def test_find_nearst():
         ]
     )
     v_C = 7.5
-    assert find_nearst(C, v_C) == 7.40204369
+    assert find_nearest(C, v_C) == 7.40204369
 
     D = np.array(
         [
@@ -89,4 +95,4 @@ def test_find_nearst():
         ]
     )
     v_D = 0.0
-    assert find_nearst(D, v_D) == 0.33623971
+    assert find_nearest(D, v_D) == 0.33623971

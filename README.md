@@ -70,7 +70,7 @@ The resulting response is shown below:
 
 ### Installation
 
-Install pyLGN from [PyPI](https://pypi.org/project/cinpla-pylgn/) with pip, which also installs the [dependencies](#dependencies):
+pyLGN needs Python 3.12 or newer. Install it from [PyPI](https://pypi.org/project/cinpla-pylgn/) with pip, which also installs its dependencies:
 
     pip install cinpla-pylgn
 
@@ -83,44 +83,14 @@ The 2018 release (0.92) is still on the [cinpla conda channel](https://anaconda.
 
     conda install -c conda-forge -c cinpla pylgn=0.92
 
-### Dependencies
+### Contributing
 
-pyLGN has the following dependencies:
-
-- `python >=3.12`
-- `matplotlib`
-- `numpy`
-- `scipy`
-- `pillow`
-- `quantities`
-
-### Development
-
-The repo has a [devcontainer](https://github.com/miladh/pylgn/tree/dev/.devcontainer) with everything set up. Without it, install [uv](https://docs.astral.sh/uv/) and run:
-
-    uv sync              # create .venv with pylgn and the dev tools
-    uv run pytest        # run the tests
-    uv run ruff check    # lint; add --fix to apply the safe fixes
-    uv run ruff format   # format the code
-    uv run ty check      # check the types
-
-To see which lines the tests don't reach:
-
-    uv run coverage run -m pytest
-    uv run coverage report
-
-To build the docs into `docs/build/html`:
-
-    uv run --group docs sphinx-build docs/source docs/build/html
-
-To release, raise `version` in `pyproject.toml` in a PR. Versions follow
-[Semantic Versioning](https://semver.org): raise the patch number (0.93.**1**) for bug fixes,
-the minor number (0.**94**.0) for new features, and the major number (**2**.0.0) for changes
-that break existing code. When the PR is merged into `main`, the
-[release workflow](https://github.com/miladh/pylgn/blob/main/.github/workflows/release.yml)
-tags the commit, creates a GitHub Release and publishes to PyPI.
+[CONTRIBUTING.md](https://github.com/miladh/pylgn/blob/main/CONTRIBUTING.md) explains how to set up a development environment, run the checks and make a release.
 
 ### Citation
 If you use pyLGN in your work, please cite:
 
 [Mobarhan MH, Halnes G, Martínez-Cañada P, Hafting T, Fyhn M, Einevoll G. (2018). PLOS Computational Biology 14(5): e1006156. https://doi.org/10.1371/journal.pcbi.1006156](https://doi.org/10.1371/journal.pcbi.1006156)
+
+### License
+pyLGN is released under the [GNU General Public License v3.0](https://github.com/miladh/pylgn/blob/main/LICENSE).

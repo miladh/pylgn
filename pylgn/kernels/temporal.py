@@ -1,7 +1,7 @@
 import numpy as np
 import quantities as pq
 
-from .._typing import Scalar, TemporalKernelFT
+from ..typing import Scalar, TemporalKernelFT
 
 
 def create_delta_ft(delay: Scalar = 0 * pq.ms) -> TemporalKernelFT:

@@ -1,8 +1,26 @@
-"""Short names for the types in pyLGN's signatures."""
+"""Short names for the types in pyLGN's signatures.
+
+Use them to annotate your own kernels and stimuli, for example::
+
+    from pylgn.typing import SpatialKernelFT
+"""
 
 from typing import Any, Protocol
 
 import numpy as np
+
+__all__ = [
+    "Kernel",
+    "QuantityArray",
+    "Result",
+    "Scalar",
+    "SpatialKernelFT",
+    "SpatiotemporalKernelFT",
+    "StimulusFT",
+    "StimulusFunction",
+    "TemporalKernelFT",
+    "Values",
+]
 
 #: A plain number, taken to be in the default unit, or a quantity with its own unit.
 #: Not type-checked: NumPy's types lose track of quantities (an element of

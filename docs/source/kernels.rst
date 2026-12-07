@@ -19,6 +19,16 @@ An example is shown below:
                # implementation
            return evaluate
 
+A type checker can check your kernel against what pyLGN expects if you annotate the
+function that creates it with a type from :ref:`types`:
+
+  .. code-block:: python
+
+       from pylgn.typing import SpatiotemporalKernelFT
+
+       def create_my_kernel() -> SpatiotemporalKernelFT:
+           ...
+
 
 Available kernels
 -----------------

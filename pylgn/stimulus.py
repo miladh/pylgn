@@ -4,8 +4,8 @@ from collections.abc import Sequence
 import numpy as np
 import quantities as pq
 
-from ._typing import Scalar, StimulusFT, StimulusFunction
 from .helper import epsilon, first_kind_bessel, heaviside, kronecker_delta
+from .typing import Scalar, StimulusFT, StimulusFunction
 
 
 def _check_valid_orient(orient):

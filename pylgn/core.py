@@ -38,8 +38,7 @@ def closure_params(closure):
     """
     attrs = {}
 
-    for cell_name, cell in zip(closure.__code__.co_freevars,
-                               closure.__closure__):
+    for cell_name, cell in zip(closure.__code__.co_freevars, closure.__closure__):
         cell_contents = cell.cell_contents
         if not callable(cell_contents):
             if "params" not in attrs:
@@ -49,7 +48,7 @@ def closure_params(closure):
         else:
             attrs[cell_name] = closure_params(cell_contents)
             attrs[cell_name]["type"] = cell_contents.__qualname__.split(".")[0]
-                
+
     return attrs
 
 
@@ -79,6 +78,7 @@ class Integrator:
     dk : quantity scalar
          Spatial frequency resolution
     """
+
     def __init__(self, nt, nr, dt, dr):
         """
         Integrator constructor
@@ -105,12 +105,12 @@ class Integrator:
         self.dk = self.k_s / self.Nr
 
         self._t_vec = np.linspace(0, self.Nt - 1, self.Nt) * self.dt
-        self._r_vec = np.linspace(-self.Nr/2, self.Nr/2 - 1, self.Nr) * self.dr
+        self._r_vec = np.linspace(-self.Nr / 2, self.Nr / 2 - 1, self.Nr) * self.dr
         self._w_vec = np.fft.fftfreq(self.Nt, self.dt) * -2 * np.pi
         self._k_vec = np.fft.fftfreq(self.Nr, self.dr) * 2 * np.pi
 
         self._fft_factor = self.dt.magnitude * self.dr.magnitude**2
-        self._ifft_factor = 1. / self._fft_factor
+        self._ifft_factor = 1.0 / self._fft_factor
 
     def meshgrid(self):
         """
@@ -122,8 +122,9 @@ class Integrator:
             time, x, and y values.
 
         """
-        return np.meshgrid(self._t_vec, self._r_vec, self._r_vec,
-                           indexing='ij', sparse=True)
+        return np.meshgrid(
+            self._t_vec, self._r_vec, self._r_vec, indexing="ij", sparse=True
+        )
 
     def freq_meshgrid(self):
         """
@@ -135,9 +136,13 @@ class Integrator:
             temporal and spatial frequency values.
 
         """
-        return np.meshgrid(self._w_vec, self._k_vec,
-                           np.abs(self._k_vec[:int(self.Nr/2+1)]),
-                           indexing='ij', sparse=True)
+        return np.meshgrid(
+            self._w_vec,
+            self._k_vec,
+            np.abs(self._k_vec[: int(self.Nr / 2 + 1)]),
+            indexing="ij",
+            sparse=True,
+        )
 
     @property
     def times(self):
@@ -272,6 +277,7 @@ class Network:
     stimulus : pylgn.Stimulus
          Stimulus object
     """
+
     def __init__(self, memory_efficient=False):
         """
         Network constructor
@@ -303,8 +309,9 @@ class Network:
         self.integrator = Integrator(nt, nr, dt, dr)
         return self.integrator
 
-    def create_descriptive_neuron(self, background_response=0/pq.s, kernel=None,
-                                  annotations=None):
+    def create_descriptive_neuron(
+        self, background_response=0 / pq.s, kernel=None, annotations=None
+    ):
         """
         Create descriptive neuron
 
@@ -322,14 +329,18 @@ class Network:
         out : pylgn.DescriptiveNeuron
             Descriptive neuron object
         """
-        neuron = DescriptiveNeuron(background_response=background_response,
-                                   kernel=kernel, annotations=annotations)
+        neuron = DescriptiveNeuron(
+            background_response=background_response,
+            kernel=kernel,
+            annotations=annotations,
+        )
         self.neurons.append(neuron)
 
         return neuron
 
-    def create_ganglion_cell(self, background_response=0/pq.s, kernel=None,
-                             annotations=None):
+    def create_ganglion_cell(
+        self, background_response=0 / pq.s, kernel=None, annotations=None
+    ):
         """
         Create ganglion cell
 
@@ -347,13 +358,16 @@ class Network:
         out : pylgn.Ganglion
             Ganglion object
         """
-        ganglion = Ganglion(background_response=background_response,
-                            kernel=kernel, annotations=annotations)
+        ganglion = Ganglion(
+            background_response=background_response,
+            kernel=kernel,
+            annotations=annotations,
+        )
         self.neurons.append(ganglion)
 
         return ganglion
 
-    def create_relay_cell(self, background_response=0/pq.s, annotations=None):
+    def create_relay_cell(self, background_response=0 / pq.s, annotations=None):
         """
         Create relay cell
 
@@ -370,7 +384,10 @@ class Network:
             Relay object
         """
 
-        if len([neuron for neuron in self.neurons if type(neuron).__name__ == "Relay"]) != 0:
+        if (
+            len([neuron for neuron in self.neurons if type(neuron).__name__ == "Relay"])
+            != 0
+        ):
             raise ValueError("network already has relay cell population")
 
         relay = Relay(background_response, annotations=annotations)
@@ -378,8 +395,7 @@ class Network:
 
         return relay
 
-    def create_cortical_cell(self, background_response=0/pq.s,
-                             annotations=None):
+    def create_cortical_cell(self, background_response=0 / pq.s, annotations=None):
         """
         Create cortical cell
 
@@ -422,17 +438,21 @@ class Network:
 
         if not compute_fft:
             if not all(arg in ("w", "kx", "ky") for arg in closure_args):
-                raise TypeError(f"Fourier transformed stimulus closure should have w, kx, and ky as arguments, not {closure_args}")
+                raise TypeError(
+                    f"Fourier transformed stimulus closure should have w, kx, and ky as arguments, not {closure_args}"
+                )
             w_vec, ky_vec, kx_vec = self.integrator.freq_meshgrid()
             stimulus_ft = closure(w=w_vec, kx=kx_vec, ky=ky_vec)
             self.stimulus.ft = stimulus_ft
         else:
             if not all(arg in ("t", "x", "y") for arg in closure_args):
-                raise TypeError(f"Stimulus closure should have t, x, and y as arguments, not {closure_args} for computing FFT")
+                raise TypeError(
+                    f"Stimulus closure should have t, x, and y as arguments, not {closure_args} for computing FFT"
+                )
             t_vec, y_vec, x_vec = self.integrator.meshgrid()
-            self.stimulus.ft = self.integrator.compute_fft(closure(t=t_vec,
-                                                                   x=x_vec,
-                                                                   y=y_vec))
+            self.stimulus.ft = self.integrator.compute_fft(
+                closure(t=t_vec, x=x_vec, y=y_vec)
+            )
 
     def connect(self, source, target, kernel, weight=1.0):
         """
@@ -487,7 +507,13 @@ class Network:
         neuron.response_ft = np.multiply(neuron.irf_ft, self.stimulus.ft)
 
         if neuron.background_response.magnitude != 0:
-            neuron.response_ft[0, 0, 0] += 8*np.pi**3 / self.integrator.dk.magnitude**2 / self.integrator.dw.magnitude * neuron.background_response.rescale(1/pq.s).magnitude
+            neuron.response_ft[0, 0, 0] += (
+                8
+                * np.pi**3
+                / self.integrator.dk.magnitude**2
+                / self.integrator.dw.magnitude
+                * neuron.background_response.rescale(1 / pq.s).magnitude
+            )
 
         if self.memory_efficient:
             neuron.irf_ft_is_computed = False
@@ -526,7 +552,9 @@ class Network:
         if not neuron.response_ft_is_computed or recompute_ft:
             self.compute_response_ft(neuron, recompute_irf_ft=True)
 
-        neuron.response = self.integrator.compute_inverse_fft(neuron.response_ft) * neuron.unit
+        neuron.response = (
+            self.integrator.compute_inverse_fft(neuron.response_ft) * neuron.unit
+        )
 
         if self.memory_efficient:
             neuron.response_ft_is_computed = False
@@ -534,7 +562,7 @@ class Network:
 
         # NOTE half-wave rectified function for cortical cells
         if isinstance(neuron, Cortical):
-            neuron.response = neuron.response.clip(min=0*neuron.unit)
+            neuron.response = neuron.response.clip(min=0 * neuron.unit)
 
     def clear(self):
         """
@@ -557,6 +585,7 @@ class Stimulus:
     integrator : pylgn.Integrator
          Integrator object
     """
+
     def __init__(self, closure):
         """
         Network constructor
@@ -592,6 +621,7 @@ class Neuron(ABC):
     irf_ft : quantity array
          Fourier transformed impulse-response function
     """
+
     def __init__(self, background_response, annotations):
         """
         Neuron constructor
@@ -603,8 +633,12 @@ class Neuron(ABC):
         annotations : dict
             Dictionary with various annotations on the Neuron object.
         """
-        self.unit = 1. / pq.s
-        self.background_response = background_response if isinstance(background_response, pq.Quantity) else background_response * self.unit
+        self.unit = 1.0 / pq.s
+        self.background_response = (
+            background_response
+            if isinstance(background_response, pq.Quantity)
+            else background_response * self.unit
+        )
         self.connections = defaultdict(list)
         self.response = None
         self.response_ft = None
@@ -643,13 +677,13 @@ class Neuron(ABC):
               Connectivity weight
         """
         self._check_if_connection_is_allowed(neuron)
-        connection = {"neuron": neuron,
-                      "kernel": kernel,
-                      "weight": weight}
+        connection = {"neuron": neuron, "kernel": kernel, "weight": weight}
         self.connections[type(neuron).__name__].append(connection)
 
         annotation = {"kernel": closure_params(kernel), "weight": weight}
-        self.annotations["connections"][type(neuron).__name__.lower()].append(annotation)
+        self.annotations["connections"][type(neuron).__name__.lower()].append(
+            annotation
+        )
 
     @abstractmethod
     def _check_if_connection_is_allowed(self, neuron):
@@ -724,7 +758,6 @@ class DescriptiveNeuron(Neuron):
 
 
 class Ganglion(Neuron):
-
     def __init__(self, background_response, kernel, annotations=None):
         """
         Ganglion constructor
@@ -853,5 +886,6 @@ class Cortical(Neuron):
         if not isinstance(neuron, Relay):
             raise TypeError("Unsupported connection to cortical cell: ", type(neuron))
         if type(neuron).__name__ in self.connections:
-            raise ValueError("Cortical cell already has a thalamic connection: ",
-                             self.connections)
+            raise ValueError(
+                "Cortical cell already has a thalamic connection: ", self.connections
+            )

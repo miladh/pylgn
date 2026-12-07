@@ -9,5 +9,7 @@ from . import tools as tools
 
 try:
     __version__ = importlib.metadata.version("pylgn")
-except importlib.metadata.PackageNotFoundError:  # running from a source tree that isn't installed
+except (
+    importlib.metadata.PackageNotFoundError
+):  # running from a source tree that isn't installed
     __version__ = "unknown"

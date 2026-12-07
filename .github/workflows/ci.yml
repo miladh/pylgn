@@ -41,6 +41,8 @@ jobs:
           cache-suffix: lint
       # Ruff's version comes from uv.lock; github format annotates the PR diff
       - run: uv run --locked ruff check --output-format github
+      # Fails if any file isn't formatted, and shows the diff to fix it
+      - run: uv run --locked ruff format --diff
 
   docs:
     name: Docs

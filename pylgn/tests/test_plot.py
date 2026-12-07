@@ -15,7 +15,13 @@ def test_animate_cube_renders_every_frame(tmp_path):
     gif = tmp_path / "cube.gif"
 
     # Saving draws every frame, so any plotting error surfaces here
-    pylgn.plot.animate_cube(cube, title="cube", dt=1 * pq.ms,
-                            save_anim=True, filename=str(gif), writer="pillow")
+    pylgn.plot.animate_cube(
+        cube,
+        title="cube",
+        dt=1 * pq.ms,
+        save_anim=True,
+        filename=str(gif),
+        writer="pillow",
+    )
 
     assert gif.stat().st_size > 0

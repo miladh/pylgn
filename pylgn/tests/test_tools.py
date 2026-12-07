@@ -45,7 +45,7 @@ def test_scale_rates():
     scaled_rates = scale_rates(rates)
     assert (30 * np.array([0, 1, 2, 3, 4]) * pq.Hz == scaled_rates).all()
 
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match="target_population_rate must not be negative"):
         scale_rates(rates, -15 * pq.Hz)
 
 

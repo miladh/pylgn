@@ -21,7 +21,7 @@ def test_check_valid_spatial_freq():
         _check_valid_spatial_freq(kx_vec=k_vec, ky_vec=k_vec, kx_g=2.67, ky_g=0) is None
     )
 
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match="doesn't exist"):
         _check_valid_spatial_freq(
             kx_vec=k_vec[:-1], ky_vec=k_vec[:-1], kx_g=2.67, ky_g=0
         )
@@ -44,8 +44,8 @@ def test_check_valid_spatial_freq():
         is None
     )
 
+    k_vec = np.array([22.530299232133, 6.3202544656492])
     with pytest.raises(AttributeError):
-        k_vec = np.array([22.530299232133, 6.3202544656492])
         _check_valid_spatial_freq(
             kx_vec=k_vec, ky_vec=k_vec, kx_g=22.530299232133, ky_g=6.3202544656492
         )
@@ -60,7 +60,7 @@ def test_check_valid_spatial_freq():
     kx_vec = np.array([-2.3, 5.2, 8.2, 1.1, 2.67, -3.2, 0]) / pq.deg
     ky_vec = np.array([-2.3, 5.2, 8.2, 1.1, 2.67, -3.2]) / pq.deg
 
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match="doesn't exist"):
         _check_valid_spatial_freq(kx_vec=kx_vec, ky_vec=ky_vec, kx_g=2.67, ky_g=0)
 
 
@@ -91,7 +91,7 @@ def test_check_valid_temporal_freq():
         * pq.Hz
     )
     v_C = 8.479 * pq.Hz
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match="doesn't exist"):
         assert _check_valid_temporal_freq(C, v_C) is None
 
 
@@ -106,11 +106,11 @@ def test_check_valid_orient():
     assert _check_valid_orient(orient) is None
 
     orient = -182.456 * pq.deg
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match="orient must be in the range"):
         assert _check_valid_orient(orient)
 
     orient = 7.4 * pq.rad
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match="orient must be in the range"):
         assert _check_valid_orient(orient)
 
     orient = 7.4 * pq.deg
@@ -120,7 +120,7 @@ def test_check_valid_orient():
     assert _check_valid_orient(orient) is None
 
     orient = 360.0000001
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match="orient must be in the range"):
         assert _check_valid_orient(orient)
 
 
@@ -138,7 +138,7 @@ def test_convert_to_cartesian():
     assert abs(w - 0 * pq.Hz) < 1e-12
 
     angular_freq, wavenumber, orient = 0 * pq.Hz, -2.3 / pq.deg, 0.0 * pq.rad
-    with pytest.warns(UserWarning):
+    with pytest.warns(UserWarning, match="sign of wavenumber"):
         w, kx, ky = _convert_to_cartesian(angular_freq, wavenumber, orient)
     assert abs(kx - 2.3 / pq.deg) < 1e-12
     assert abs(ky - 0 / pq.deg) < 1e-12
@@ -169,7 +169,7 @@ def test_convert_to_cartesian():
     assert abs(w - 0 * pq.Hz) < 1e-12
 
     angular_freq, wavenumber, orient = 0.0, 23.4, -15.67
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match="orient must be in the range"):
         w, kx, ky = _convert_to_cartesian(angular_freq, wavenumber, orient)
 
     angular_freq, wavenumber, orient = 2.45 * pq.Hz, 3.4 / pq.deg, 225.0
@@ -179,14 +179,14 @@ def test_convert_to_cartesian():
     assert abs(w - -2.45 * pq.Hz) < 1e-12
 
     angular_freq, wavenumber, orient = -34 * pq.Hz, 10.345 / pq.deg, 90.0 * pq.deg
-    with pytest.warns(UserWarning):
+    with pytest.warns(UserWarning, match="sign of angular_freq"):
         w, kx, ky = _convert_to_cartesian(angular_freq, wavenumber, orient)
     assert abs(kx - 0 / pq.deg) < 1e-12
     assert abs(ky - 10.345 / pq.deg) < 1e-12
     assert abs(w - 34 * pq.Hz) < 1e-12
 
     angular_freq, wavenumber, orient = -34 * pq.Hz, 10.345 / pq.deg, 270.0 * pq.deg
-    with pytest.warns(UserWarning):
+    with pytest.warns(UserWarning, match="sign of angular_freq"):
         w, kx, ky = _convert_to_cartesian(angular_freq, wavenumber, orient)
     assert abs(kx - 0 / pq.deg) < 1e-12
     assert abs(ky - 10.345 / pq.deg) < 1e-12
@@ -202,14 +202,14 @@ def test_fullfield_grating_ft():
     stimulus = pylgn.stimulus.create_fullfield_grating_ft(
         angular_freq=2, wavenumber=0, orient=0, contrast=1
     )
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match="doesn't exist"):
         assert stimulus(w=0 * pq.Hz, kx=0 / pq.deg, ky=0 / pq.deg) == 0
 
-    with pytest.warns(UserWarning):
+    with pytest.warns(UserWarning, match="sign of wavenumber"):
         stimulus = pylgn.stimulus.create_fullfield_grating_ft(
             angular_freq=0, wavenumber=-2.345, orient=0, contrast=1
         )
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match="doesn't exist"):
         assert stimulus(w=0 * pq.Hz, kx=0 / pq.deg, ky=0 / pq.deg) == 0
 
     stimulus = pylgn.stimulus.create_fullfield_grating_ft(
@@ -225,7 +225,7 @@ def test_fullfield_grating_ft():
         == np.array([0, 4 * np.pi**3 / 6.2])
     ).all()
 
-    with pytest.warns(UserWarning):
+    with pytest.warns(UserWarning, match="sign of angular_freq"):
         stimulus = pylgn.stimulus.create_fullfield_grating_ft(
             angular_freq=-3.1, wavenumber=4.3, orient=0, contrast=1
         )
@@ -234,7 +234,7 @@ def test_fullfield_grating_ft():
         == np.array([0, 4 * np.pi**3 / 6.2])
     ).all()
 
-    with pytest.warns(UserWarning):
+    with pytest.warns(UserWarning, match="sign of angular_freq"):
         stimulus = pylgn.stimulus.create_fullfield_grating_ft(
             angular_freq=-3.1, wavenumber=4.3, orient=0, contrast=1
         )
@@ -243,7 +243,7 @@ def test_fullfield_grating_ft():
         == np.array([4 * np.pi**3 / 6.2, 0])
     ).all()
 
-    with pytest.warns(UserWarning):
+    with pytest.warns(UserWarning, match="sign of angular_freq"):
         stimulus = pylgn.stimulus.create_fullfield_grating_ft(
             angular_freq=-3.1, wavenumber=4.3, orient=0, contrast=1
         )
@@ -275,7 +275,7 @@ def test_fullfield_grating():
 
     assert stimulus(t=1.2 * pq.s, x=2.30 * pq.deg, y=-2.34 * pq.deg) == 1
 
-    with pytest.warns(UserWarning):
+    with pytest.warns(UserWarning, match="sign of angular_freq"):
         stimulus = pylgn.stimulus.create_fullfield_grating(
             angular_freq=-2.945243112740431 * pq.kHz,
             wavenumber=0.785398163397448,
@@ -288,7 +288,7 @@ def test_fullfield_grating():
         < 1e-12
     )
 
-    with pytest.warns(UserWarning):
+    with pytest.warns(UserWarning, match="sign of angular_freq"):
         stimulus = pylgn.stimulus.create_fullfield_grating(
             angular_freq=-2.945243112740431 * pq.kHz,
             wavenumber=0.785398163397448,
@@ -300,7 +300,7 @@ def test_fullfield_grating():
         < 1e-12
     )
 
-    with pytest.warns(UserWarning):
+    with pytest.warns(UserWarning, match="sign of wavenumber"):
         stimulus = pylgn.stimulus.create_fullfield_grating(
             angular_freq=2.356194490192345 * pq.kHz,
             wavenumber=-0.39269908169872414,
@@ -338,7 +338,7 @@ def test_patch_grating():
     assert stimulus(t=3.5 * pq.s, x=0.4 * pq.deg, y=-0.3 * pq.deg) == 1
     assert stimulus(t=1.2 * pq.s, x=2.30 * pq.deg, y=-2.34 * pq.deg) == 0
 
-    with pytest.warns(UserWarning):
+    with pytest.warns(UserWarning, match="sign of angular_freq"):
         stimulus = pylgn.stimulus.create_patch_grating(
             angular_freq=-2.945243112740431 * pq.kHz,
             wavenumber=0.785398163397448,
@@ -353,7 +353,7 @@ def test_patch_grating():
     )
     assert stimulus(t=1.2 * pq.s, x=9.30 * pq.deg, y=-2.34 * pq.deg) == 0
 
-    with pytest.warns(UserWarning):
+    with pytest.warns(UserWarning, match="sign of angular_freq"):
         stimulus = pylgn.stimulus.create_patch_grating(
             angular_freq=-2.945243112740431 * pq.kHz,
             wavenumber=0.785398163397448,
@@ -366,7 +366,7 @@ def test_patch_grating():
         < 1e-12
     )
     assert stimulus(t=1.2 * pq.s, x=1.30 * pq.deg, y=-7.34 * pq.deg) == 0
-    with pytest.warns(UserWarning):
+    with pytest.warns(UserWarning, match="sign of wavenumber"):
         stimulus = pylgn.stimulus.create_patch_grating(
             angular_freq=2.356194490192345 * pq.kHz,
             wavenumber=-0.39269908169872414,
@@ -399,14 +399,14 @@ def test_patch_grating_ft():
     stimulus = pylgn.stimulus.create_patch_grating_ft(
         angular_freq=2, wavenumber=0, orient=0, contrast=C, patch_diameter=size
     )
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match="doesn't exist"):
         assert stimulus(w=0 * pq.Hz, kx=0 / pq.deg, ky=0 / pq.deg) == 0
 
-    with pytest.warns(UserWarning):
+    with pytest.warns(UserWarning, match="sign of wavenumber"):
         stimulus = pylgn.stimulus.create_patch_grating_ft(
             angular_freq=0, wavenumber=-2.345, orient=0, contrast=C, patch_diameter=size
         )
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match="doesn't exist"):
         assert stimulus(w=0 * pq.Hz, kx=0 / pq.deg, ky=0 / pq.deg) == 0
 
     C = 1
@@ -432,7 +432,7 @@ def test_patch_grating_ft():
         < 1e-12
     ).all()
 
-    with pytest.warns(UserWarning):
+    with pytest.warns(UserWarning, match="sign of angular_freq"):
         stimulus = pylgn.stimulus.create_patch_grating_ft(
             angular_freq=-3.1, wavenumber=4.3, orient=0, contrast=C, patch_diameter=size
         )
@@ -444,7 +444,7 @@ def test_patch_grating_ft():
         < 1e-12
     ).all()
 
-    with pytest.warns(UserWarning):
+    with pytest.warns(UserWarning, match="sign of angular_freq"):
         stimulus = pylgn.stimulus.create_patch_grating_ft(
             angular_freq=-3.1, wavenumber=4.3, orient=0, contrast=C, patch_diameter=size
         )
@@ -456,7 +456,7 @@ def test_patch_grating_ft():
         < 1e-12
     ).all()
 
-    with pytest.warns(UserWarning):
+    with pytest.warns(UserWarning, match="sign of angular_freq"):
         stimulus = pylgn.stimulus.create_patch_grating_ft(
             angular_freq=-3.1, wavenumber=4.3, orient=0, contrast=C, patch_diameter=size
         )
@@ -501,7 +501,7 @@ def test_flashing_spot():
     assert stimulus(t=3.5 * pq.s, x=0.4 * pq.deg, y=-0.3 * pq.deg) == 0
     assert stimulus(t=7.2 * pq.ms, x=1.30 * pq.deg, y=-0.34 * pq.deg) == 1.2
 
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match="delay must not be negative"):
         stimulus = pylgn.stimulus.create_flashing_spot(
             contrast=1.2,
             patch_diameter=10.5 * pq.deg,
@@ -509,7 +509,7 @@ def test_flashing_spot():
             duration=2.4 * pq.ms,
         )
 
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match="duration must not be negative"):
         stimulus = pylgn.stimulus.create_flashing_spot(
             contrast=1.2,
             patch_diameter=10.5 * pq.deg,
@@ -519,7 +519,7 @@ def test_flashing_spot():
 
 
 def test_flashing_spot_ft():
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match="delay must not be negative"):
         stimulus = pylgn.stimulus.create_flashing_spot_ft(
             contrast=1.2,
             patch_diameter=10.5 * pq.deg,
@@ -527,7 +527,7 @@ def test_flashing_spot_ft():
             duration=2.4 * pq.ms,
         )
 
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match="duration must not be negative"):
         stimulus = pylgn.stimulus.create_flashing_spot_ft(
             contrast=1.2,
             patch_diameter=10.5 * pq.deg,
@@ -562,9 +562,9 @@ def test_flashing_spot_ft():
 
 
 def test_natural_image():
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match="duration must not be negative"):
         pylgn.stimulus.create_natural_image("", delay=0 * pq.ms, duration=-20 * pq.ms)
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match="delay must not be negative"):
         pylgn.stimulus.create_natural_image("", delay=-1 * pq.ms, duration=-20 * pq.ms)
 
 

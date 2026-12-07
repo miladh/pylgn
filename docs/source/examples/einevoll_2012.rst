@@ -4,7 +4,7 @@ Extended DoG model with cortical feedback
 =========================================
 
 This example reproduces figure 6 of
-`Einevoll et al. (2012) <https://doi.org/10.1007/s11571-011-9183-8>`_: the response of the
+`Einevoll and Plesser (2012) <https://doi.org/10.1007/s11571-011-9183-8>`_: the response of the
 extended difference-of-Gaussians (eDoG) model to a spot, as a function of spot diameter,
 with and without feedback from cortex.
 

@@ -4,7 +4,7 @@ Receptive fields of nonlagged cells in cat dLGN
 ===============================================
 
 This example reproduces figure 5 of
-`Einevoll et al. (2000) <https://www.cambridge.org/core/services/aop-cambridge-core/content/view/S0952523800176060/>`_:
+`Einevoll and Heggelund (2000) <https://doi.org/10.1017/S0952523800176060>`_:
 the response of an OFF-center ganglion cell and a relay cell to dark spots of growing
 diameter. The relay cell gets excitatory input from the ganglion cell at its own position,
 and inhibitory input from ganglion cells around it.

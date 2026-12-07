@@ -1,7 +1,8 @@
 from abc import ABC, abstractmethod
 from collections import defaultdict
+from inspect import getfullargspec
 from types import FunctionType
-from typing import Any
+from typing import Any, TypeGuard
 
 import numpy as np
 import quantities as pq
@@ -16,6 +17,20 @@ from ._typing import (
     StimulusFunction,
     Values,
 )
+
+
+def _is_stimulus_ft(
+    closure: StimulusFunction | StimulusFT,
+) -> TypeGuard[StimulusFT]:
+    """True if the stimulus takes w, kx and ky: a Fourier-transformed stimulus."""
+    return all(arg in ("w", "kx", "ky") for arg in getfullargspec(closure).args)
+
+
+def _is_stimulus_function(
+    closure: StimulusFunction | StimulusFT,
+) -> TypeGuard[StimulusFunction]:
+    """True if the stimulus takes t, x and y: a stimulus in space and time."""
+    return all(arg in ("t", "x", "y") for arg in getfullargspec(closure).args)
 
 
 def _unpack_kernel_tuple(kernel) -> SpatiotemporalKernelFT:
@@ -474,28 +489,23 @@ class Network:
             the Fourier transform of the stimulus.
 
         """
-        from inspect import getfullargspec
-
         self.stimulus = Stimulus(closure)
         closure_args = getfullargspec(closure).args
 
         if not compute_fft:
-            if not all(arg in ("w", "kx", "ky") for arg in closure_args):
+            if not _is_stimulus_ft(closure):
                 raise TypeError(
                     f"Fourier transformed stimulus closure should have w, kx, and ky as arguments, not {closure_args}"
                 )
             w_vec, ky_vec, kx_vec = self.integrator.freq_meshgrid()
-            # The argument names were checked above, which ty can't follow
-            stimulus_ft = closure(w=w_vec, kx=kx_vec, ky=ky_vec)  # ty: ignore
-            self.stimulus.ft = stimulus_ft
+            self.stimulus.ft = closure(w=w_vec, kx=kx_vec, ky=ky_vec)
         else:
-            if not all(arg in ("t", "x", "y") for arg in closure_args):
+            if not _is_stimulus_function(closure):
                 raise TypeError(
                     f"Stimulus closure should have t, x, and y as arguments, not {closure_args} for computing FFT"
                 )
             t_vec, y_vec, x_vec = self.integrator.meshgrid()
-            # The argument names were checked above, which ty can't follow
-            stimulus: np.ndarray = closure(t=t_vec, x=x_vec, y=y_vec)  # ty: ignore
+            stimulus: np.ndarray = closure(t=t_vec, x=x_vec, y=y_vec)
             self.stimulus.ft = self.integrator.compute_fft(stimulus)
 
     def connect(

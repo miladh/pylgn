@@ -53,6 +53,10 @@ skip_covered = true
 # CI fails below this. Raise it as tests are added.
 fail_under = 78
 
+[tool.ty.rules]
+# A "# ty: ignore" must name the rule it silences, so it can't hide other errors
+blanket-ignore-comment = "error"
+
 [tool.pytest.ini_options]
 # The marks are registered in pylgn/tests/conftest.py, which ships with the tests
 addopts = ["--strict-markers"]

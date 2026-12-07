@@ -9,7 +9,7 @@ description = "Simulator of neural activity in the early visual system: retina, 
 readme = "README.md"
 license = "GPL-3.0-only"
 license-files = ["LICENSE"]
-authors = [{ name = "Milad H. Mobarhan", email = "m@milad.no" }]
+authors = [{ name = "Milad H. Mobarhan" }]
 requires-python = ">=3.12"
 dependencies = [
     "matplotlib",

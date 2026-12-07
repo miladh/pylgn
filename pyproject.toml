@@ -1,0 +1,25 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "pylgn"
+version = "0.92"
+description = "Simulator of neural activity in the early visual system: retina, LGN and visual cortex"
+readme = "README.md"
+license = "GPL-3.0-only"
+license-files = ["LICENSE"]
+authors = [{ name = "Milad H. Mobarhan", email = "m@milad.no" }]
+requires-python = ">=3.12"
+dependencies = [
+    "matplotlib",
+    "numpy",
+    "pillow",
+    "quantities",
+    "scipy",
+]
+
+[project.urls]
+Documentation = "https://pylgn.readthedocs.io"
+Source = "https://github.com/miladh/pylgn"
+Paper = "https://doi.org/10.1371/journal.pcbi.1006156"

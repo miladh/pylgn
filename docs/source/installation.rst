@@ -15,11 +15,6 @@ With `Anaconda <http://continuum.io/downloads>`_ or
     conda install -c defaults -c conda-forge -c cinpla pylgn
 
 
-pyLGN can also be installed by cloning the Github repository::
+pyLGN can also be installed from GitHub with pip, which installs its dependencies too::
 
-    $ git clone https://github.com/miladh/pylgn
-    $ cd /path/to/pylgn
-    $ python setup.py install
-
-
-Note that dependencies must be installed independently.
+    pip install git+https://github.com/miladh/pylgn

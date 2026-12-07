@@ -1,0 +1,10 @@
+# Codecov reports coverage on each PR. Its checks are informational: CI's own
+# threshold (fail_under in pyproject.toml) is what fails a PR.
+coverage:
+  status:
+    project:
+      default:
+        informational: true
+    patch:
+      default:
+        informational: true

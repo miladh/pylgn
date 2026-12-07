@@ -82,49 +82,34 @@ def create_fullfield_grating(
     contrast: float = 1,
 ) -> StimulusFunction:
     """
-    Create full-field grating
+    Create a drifting grating that fills the visual field.
 
+    The grating is ``contrast * cos(kx * x + ky * y - w * t)``.
+
+    The signs of ``angular_freq`` and ``wavenumber`` are ignored, with a warning:
+    ``orient`` sets the direction.
 
     Parameters
     ----------
-    angular_freq : float
-        Angular frequency (positive number)
-    wavenumber : float/quantity scalar
-        Wavenumber (positive number)
-    orient : float/quantity scalar
-        Orientation
-    contrast : float
-        Contrast value
-
+    angular_freq : quantity scalar, optional
+        The angular frequency at which the grating drifts (Hz if a plain number).
+    wavenumber : quantity scalar, optional
+        The spatial angular frequency (1/deg if a plain number).
+    orient : quantity scalar, optional
+        The direction of drift, from 0 to 360 (deg if a plain number).
+    contrast : float, optional
+        The amplitude.
 
     Returns
     -------
-    out : callable
-        Evaluate function
-
-
-    Notes
-    -----
-    Both angular_freq and wavenumber are positive numbers.
-    Use orientation to specify desired direction.
+    callable
+        The stimulus, a function of ``t``, ``x`` and ``y``. Pass it to
+        :meth:`Network.set_stimulus() <pylgn.core.Network.set_stimulus>`.
     """
     w_g, kx_g, ky_g = _convert_to_cartesian(angular_freq, wavenumber, orient)
 
     def evaluate(t, x, y):
-        """
-        Evaluates full-field grating
-
-        Parameters
-        ----------
-        t : float/quantity scalar
-        x : float/quantity scalar
-        y : float/quantity scalar
-
-        Returns
-        -------
-        out : ndarray
-            Calculated values
-        """
+        """The grating at times t and positions x, y."""
         return contrast * np.cos(kx_g * x + ky_g * y - w_g * t)
 
     return evaluate
@@ -137,49 +122,36 @@ def create_fullfield_grating_ft(
     contrast: float = 1,
 ) -> StimulusFT:
     """
-    Create Fourier transformed full-field grating
+    Create the Fourier transform of a drifting full-field grating.
+
+    The transform is exact, but only for frequencies on the integrator's grid:
+    choose them from its :attr:`~pylgn.core.Integrator.temporal_angular_freqs`
+    and :attr:`~pylgn.core.Integrator.spatial_angular_freqs`.
+
+    The signs of ``angular_freq`` and ``wavenumber`` are ignored, with a warning:
+    ``orient`` sets the direction.
 
     Parameters
     ----------
-    angular_freq : float
-        Angular frequency (positive number)
-    wavenumber : float/quantity scalar
-        Wavenumber (positive number)
-    orient : float/quantity scalar
-        Orientation
-    contrast : float
-        Contrast value
-
+    angular_freq : quantity scalar, optional
+        The angular frequency at which the grating drifts (Hz if a plain number).
+    wavenumber : quantity scalar, optional
+        The spatial angular frequency (1/deg if a plain number).
+    orient : quantity scalar, optional
+        The direction of drift, from 0 to 360 (deg if a plain number).
+    contrast : float, optional
+        The amplitude.
 
     Returns
     -------
-    out : callable
-        Evaluate function
-
-    Notes
-    -----
-    Both angular_freq and wavenumber are positive numbers.
-    Use orientation to specify desired direction.
-    The combination of angular_freq, wavenumber, and orient should
-    give w, kx, and ky that exist in function arguments in evaluate function.
+    callable
+        The Fourier transform, a function of ``w``, ``kx`` and ``ky``. Pass it to
+        :meth:`Network.set_stimulus() <pylgn.core.Network.set_stimulus>`.
     """
     w_g, kx_g, ky_g = _convert_to_cartesian(angular_freq, wavenumber, orient)
 
     def evaluate(w, kx, ky):
-        """
-        Evaluates Fourier transformed full-field grating
-
-        Parameters
-        ----------
-        w : float/quantity scalar
-        kx : float/quantity scalar
-        ky : float/quantity scalar
-
-        Returns
-        -------
-        out : ndarray
-            Calculated values
-        """
+        """The grating's transform at frequencies w, kx, ky."""
         _check_valid_spatial_freq(kx, ky, kx_g, ky_g)
         _check_valid_temporal_freq(w, w_g)
 
@@ -231,32 +203,29 @@ def create_patch_grating(
     patch_diameter: Scalar = 1 * pq.deg,
 ) -> StimulusFunction:
     """
-    Create patch grating
+    Create a drifting grating inside a circular patch centred on the origin.
+
+    The signs of ``angular_freq`` and ``wavenumber`` are ignored, with a warning:
+    ``orient`` sets the direction.
 
     Parameters
     ----------
-    angular_freq : float
-        Angular frequency (positive number)
-    wavenumber : float/quantity scalar
-        Wavenumber (positive number)
-    orient : float/quantity scalar
-        Orientation
-    contrast : float
-        Contrast value
-    patch_diameter : float/quantity scalar
-        Patch size
-
+    angular_freq : quantity scalar, optional
+        The angular frequency at which the grating drifts (Hz if a plain number).
+    wavenumber : quantity scalar, optional
+        The spatial angular frequency (1/deg if a plain number).
+    orient : quantity scalar, optional
+        The direction of drift, from 0 to 360 (deg if a plain number).
+    contrast : float, optional
+        The amplitude.
+    patch_diameter : quantity scalar, optional
+        The diameter of the patch (deg if a plain number).
 
     Returns
     -------
-    out : callable
-        Evaluate function
-
-
-    Notes
-    -----
-    Both angular_freq and wavenumber are positive numbers.
-    Use orientation to specify desired direction.
+    callable
+        The stimulus, a function of ``t``, ``x`` and ``y``. Pass it to
+        :meth:`Network.set_stimulus() <pylgn.core.Network.set_stimulus>`.
     """
     w_g, kx_g, ky_g = _convert_to_cartesian(angular_freq, wavenumber, orient)
     patch_diameter = (
@@ -266,20 +235,7 @@ def create_patch_grating(
     )
 
     def evaluate(t, x, y):
-        """
-        Evaluates patch grating function
-
-        Parameters
-        ----------
-        t : float/quantity scalar
-        x : float/quantity scalar
-        y : float/quantity scalar
-
-        Returns
-        -------
-        out : ndarray
-            Calculated values
-        """
+        """The patch grating at times t and positions x, y."""
         r = np.sqrt(x**2 + y**2)
         return (
             contrast
@@ -298,33 +254,33 @@ def create_patch_grating_ft(
     patch_diameter: Scalar = 1 * pq.deg,
 ) -> StimulusFT:
     """
-    Create Fourier transformed patch grating
+    Create the Fourier transform of a drifting grating in a circular patch.
+
+    The transform needs frequencies on the integrator's grid: choose them from its
+    :attr:`~pylgn.core.Integrator.temporal_angular_freqs` and
+    :attr:`~pylgn.core.Integrator.spatial_angular_freqs`.
+
+    The signs of ``angular_freq`` and ``wavenumber`` are ignored, with a warning:
+    ``orient`` sets the direction.
 
     Parameters
     ----------
-    angular_freq : float
-        Angular frequency (positive number)
-    wavenumber : float/quantity scalar
-        Wavenumber (positive number)
-    orient : float/quantity scalar
-        Orientation
-    contrast : float
-        Contrast value
-    patch_diameter : float/quantity scalar
-        Patch size
-
+    angular_freq : quantity scalar, optional
+        The angular frequency at which the grating drifts (Hz if a plain number).
+    wavenumber : quantity scalar, optional
+        The spatial angular frequency (1/deg if a plain number).
+    orient : quantity scalar, optional
+        The direction of drift, from 0 to 360 (deg if a plain number).
+    contrast : float, optional
+        The amplitude.
+    patch_diameter : quantity scalar, optional
+        The diameter of the patch (deg if a plain number).
 
     Returns
     -------
-    out : callable
-        Evaluate function
-
-    Notes
-    -----
-    Both angular_freq and wavenumber are positive numbers.
-    Use orientation to specify desired direction.
-    The combination of angular_freq, wavenumber, and orient should
-    give w, kx, and ky that exist in function arguments in evaluate function.
+    callable
+        The Fourier transform, a function of ``w``, ``kx`` and ``ky``. Pass it to
+        :meth:`Network.set_stimulus() <pylgn.core.Network.set_stimulus>`.
     """
     w_g, kx_g, ky_g = _convert_to_cartesian(angular_freq, wavenumber, orient)
     patch_diameter = (
@@ -334,20 +290,7 @@ def create_patch_grating_ft(
     )
 
     def evaluate(w, kx, ky):
-        """
-        Evaluates Fourier transformed patch grating function
-
-        Parameters
-        ----------
-        w : float/quantity scalar
-        kx : float/quantity scalar
-        ky : float/quantity scalar
-
-        Returns
-        -------
-        out : ndarray
-            Calculated values
-        """
+        """The patch grating's transform at frequencies w, kx, ky."""
         _check_valid_spatial_freq(kx, ky, kx_g, ky_g)  # TODO: is this necessary?
         _check_valid_temporal_freq(w, w_g)
 
@@ -383,25 +326,29 @@ def create_flashing_spot(
     duration: Scalar = 0 * pq.ms,
 ) -> StimulusFunction:
     """
-    Create flashing spot
-
+    Create a spot, centred on the origin, that turns on and off once.
 
     Parameters
     ----------
-    contrast : float
-        Contrast value
-    patch_diameter : float/quantity scalar
-        Patch size
-    delay : float/quantity scalar
-        onset time
-    duration : float/quantity scalar
-        duration of flashing spot
+    contrast : float, optional
+        The amplitude.
+    patch_diameter : quantity scalar, optional
+        The diameter of the spot (deg if a plain number).
+    delay : quantity scalar, optional
+        When the spot turns on (ms if a plain number).
+    duration : quantity scalar, optional
+        How long the spot stays on (ms if a plain number).
 
     Returns
     -------
-    out : callable
-        Evaluate function
+    callable
+        The stimulus, a function of ``t``, ``x`` and ``y``. Pass it to
+        :meth:`Network.set_stimulus() <pylgn.core.Network.set_stimulus>`.
 
+    Raises
+    ------
+    ValueError
+        If ``delay`` or ``duration`` is negative.
     """
     if delay < 0:
         raise ValueError(f"delay must not be negative, not {delay}")
@@ -419,20 +366,7 @@ def create_flashing_spot(
     duration = duration if isinstance(duration, pq.Quantity) else duration * pq.ms
 
     def evaluate(t, x, y):
-        """
-        Evaluates flashing spot
-
-        Parameters
-        ----------
-        t : float/quantity scalar
-        x : float/quantity scalar
-        y : float/quantity scalar
-
-        Returns
-        -------
-        out : ndarray
-            Calculated values
-        """
+        """The spot at times t and positions x, y."""
         r = np.sqrt(x**2 + y**2)
 
         return (
@@ -450,27 +384,30 @@ def create_flashing_spot_ft(
     delay: Scalar = 0 * pq.ms,
     duration: Scalar = 0 * pq.ms,
 ) -> StimulusFT:
-    # TODO write tests
     """
-    Create Fourier transformed flashing spot
-
+    Create the Fourier transform of a spot that turns on and off once.
 
     Parameters
     ----------
-    contrast : float
-        Contrast value
-    patch_diameter : float/quantity scalar
-        Patch size
-    delay : float/quantity scalar
-        onset time
-    duration : float/quantity scalar
-        duration of flashing spot
+    contrast : float, optional
+        The amplitude.
+    patch_diameter : quantity scalar, optional
+        The diameter of the spot (deg if a plain number).
+    delay : quantity scalar, optional
+        When the spot turns on (ms if a plain number).
+    duration : quantity scalar, optional
+        How long the spot stays on (ms if a plain number).
 
     Returns
     -------
-    out : callable
-        Evaluate function
+    callable
+        The Fourier transform, a function of ``w``, ``kx`` and ``ky``. Pass it to
+        :meth:`Network.set_stimulus() <pylgn.core.Network.set_stimulus>`.
 
+    Raises
+    ------
+    ValueError
+        If ``delay`` or ``duration`` is negative.
     """
     if delay < 0:
         raise ValueError(f"delay must not be negative, not {delay}")
@@ -487,20 +424,7 @@ def create_flashing_spot_ft(
     )
 
     def evaluate(w, kx, ky):
-        """
-        Evaluates Fourier transformed flashing spot function
-
-        Parameters
-        ----------
-        w : float/quantity scalar
-        kx : float/quantity scalar
-        ky : float/quantity scalar
-
-        Returns
-        -------
-        out : ndarray
-            Calculated values
-        """
+        """The spot's transform at frequencies w, kx, ky."""
         factor = contrast * patch_diameter.magnitude**2 * np.pi / 4
         arg = np.sqrt(kx**2 + ky**2) * patch_diameter * 0.5
 
@@ -524,20 +448,31 @@ def create_natural_image(
     duration: Scalar = 0 * pq.ms,
 ) -> StimulusFunction:
     """
-    Creates natural image stimulus
+    Create a stimulus from one or more images, shown one after another.
+
+    Each image appears after ``delay`` and stays for ``duration``, then the next
+    one follows the same way. The images are converted to grayscale, resized to
+    the integrator's grid and scaled to the range -1 to 1.
 
     Parameters
     ----------
-    filenames : list/string
-        path to image(s)
-    delay : quantity scalar
-        Onset time
-    duration : quantity scalar
+    filenames : str or sequence of str
+        The image file, or files in the order they are shown.
+    delay : quantity scalar, optional
+        The blank time before each image (ms if a plain number).
+    duration : quantity scalar, optional
+        How long each image is shown (ms if a plain number).
 
     Returns
     -------
-    out : callable
-        Evaluate function
+    callable
+        The stimulus, a function of ``t``, ``x`` and ``y``. Pass it to
+        :meth:`Network.set_stimulus() <pylgn.core.Network.set_stimulus>`.
+
+    Raises
+    ------
+    ValueError
+        If ``delay`` or ``duration`` is negative.
     """
 
     if isinstance(filenames, str):
@@ -553,21 +488,8 @@ def create_natural_image(
     duration = duration if isinstance(duration, pq.Quantity) else duration * pq.ms
 
     def evaluate(t, x, y):
+        """The images at times t and positions x, y."""
         # TODO: fix normalization
-        """
-        converts image to numpy array
-
-        Parameters
-        ----------
-        t : quantity scalar
-        x : quantity scalar
-        y : quantity scalar
-
-        Returns
-        -------
-        out : ndarray
-            Calculated values
-        """
         from PIL import Image
 
         Nt = t.shape[0]
@@ -593,36 +515,33 @@ def create_natural_image(
 
 def create_natural_movie(filename: str) -> StimulusFunction:
     """
-    Creates natural movie stimulus
+    Create a stimulus from a GIF movie.
+
+    Each frame lasts as long as the GIF says, or 30 ms if it doesn't say. The
+    frames are converted to grayscale, resized to the integrator's grid and scaled
+    to the range -1 to 1.
 
     Parameters
     ----------
-    filename : string
-        path to gif
+    filename : str
+        The GIF file.
 
     Returns
     -------
-    out : callable
-        Evaluate function
+    callable
+        The stimulus, a function of ``t``, ``x`` and ``y``. Pass it to
+        :meth:`Network.set_stimulus() <pylgn.core.Network.set_stimulus>`.
+
+    Raises
+    ------
+    ValueError
+        If the file isn't a ``.gif``.
     """
     if not filename.endswith(".gif"):
         raise ValueError(f"The movie must be a .gif file, not {filename}")
 
     def evaluate(t, x, y):
-        """
-        converts movie to numpy array
-
-        Parameters
-        ----------
-        t : quantity scalar
-        x : quantity scalar
-        y : quantity scalar
-
-        Returns
-        -------
-        out : ndarray
-            Calculated values
-        """
+        """The movie at times t and positions x, y."""
         from PIL import Image
 
         Nt = t.shape[0]

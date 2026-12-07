@@ -14,3 +14,7 @@ Types
 .. autoclass:: pylgn._typing.StimulusFunction(t: Values, x: Values, y: Values) -> Result
 
 .. autoclass:: pylgn._typing.StimulusFT(w: Values, kx: Values, ky: Values) -> Result
+
+.. autoclass:: pylgn._typing.SpatiotemporalKernelFT(w: Values, kx: Values, ky: Values) -> Result
+
+.. autotype:: pylgn._typing.Kernel

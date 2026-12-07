@@ -11,6 +11,10 @@ import numpy.typing as npt
 #: reject ordinary code.
 type Scalar = Any
 
+#: An array with units, such as ``np.array([1, 2]) * pq.Hz``. Not type-checked: NumPy's
+#: types drop the units in arithmetic, so no static type fits both ways it's used.
+type QuantityArray = Any
+
 #: Where a kernel or stimulus is evaluated: one value, or a list or array of values
 #: or quantities
 type Values = npt.ArrayLike

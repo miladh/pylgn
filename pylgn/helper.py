@@ -1,30 +1,32 @@
 import numpy as np
 import quantities as pq
 
+from ._typing import Result
+
 epsilon = 1e-12
 
 
-def find_nearst(array, value):
+def find_nearst(array: np.ndarray, value: float):
     idx = (np.abs(array - value)).argmin()
     return array[idx]
 
 
-def heaviside(x):
+def heaviside(x: float | np.ndarray) -> np.ndarray:
     return np.where(x < 0, 0.0, 1.0)
 
 
-def kronecker_delta(x, y):
+def kronecker_delta(x: float | np.ndarray, y: float | np.ndarray) -> np.ndarray:
     return np.where(abs(x - y) < epsilon, 1.0, 0.0)
 
 
-def first_kind_bessel(x):
+def first_kind_bessel(x: float | np.ndarray) -> Result:
     from scipy.special import jn
 
     x = x.magnitude if isinstance(x, pq.Quantity) else x
     return jn(1, x)
 
 
-def confluent_hypergeometric(a, b, x):
+def confluent_hypergeometric(a: float, b: float, x: float | np.ndarray) -> Result:
     from scipy.special import hyp1f1
 
     x = x.magnitude if isinstance(x, pq.Quantity) else x

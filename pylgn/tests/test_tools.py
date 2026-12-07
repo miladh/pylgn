@@ -42,4 +42,4 @@ def test_scale_rates():
         scale_rates(rates, -15 * pq.Hz)
 
     with pytest.raises(ValueError):
-        scale_rates(rates, -15)
+        scale_rates(rates, -15 * pq.Hz)

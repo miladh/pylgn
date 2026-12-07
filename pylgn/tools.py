@@ -1,8 +1,10 @@
 import numpy as np
 import quantities as pq
 
+from ._typing import QuantityArray
 
-def heaviside_nonlinearity(rates):
+
+def heaviside_nonlinearity(rates: QuantityArray) -> QuantityArray:
     """
     Heaviside static nonlinearity
 
@@ -17,7 +19,9 @@ def heaviside_nonlinearity(rates):
     return rates.clip(min=0 * rates.units)
 
 
-def scale_rates(rates, target_population_rate=60.0 * pq.Hz):
+def scale_rates(
+    rates: QuantityArray, target_population_rate: pq.Quantity = 60.0 * pq.Hz
+) -> QuantityArray:
     """
     Scales the rates to match a target
     mean population rate
@@ -44,7 +48,7 @@ def scale_rates(rates, target_population_rate=60.0 * pq.Hz):
     return rates
 
 
-def nonstationary_poisson(times, rate):
+def nonstationary_poisson(times: QuantityArray, rate: QuantityArray) -> np.ndarray:
     """
     Non-stationary Poisson process
 
@@ -60,7 +64,7 @@ def nonstationary_poisson(times, rate):
     return t_events[mask]
 
 
-def generate_spike_train(data, times):
+def generate_spike_train(data: QuantityArray, times: QuantityArray) -> np.ndarray:
     """
     Generates spike trains based on rates
     for each neuron

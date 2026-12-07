@@ -8,7 +8,7 @@ from . import stimulus as stimulus
 from . import tools as tools
 
 try:
-    __version__ = importlib.metadata.version("pylgn")
+    __version__ = importlib.metadata.version("cinpla-pylgn")
 except (
     importlib.metadata.PackageNotFoundError
 ):  # running from a source tree that isn't installed

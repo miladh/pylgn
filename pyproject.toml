@@ -33,3 +33,11 @@ docs = [
 Documentation = "https://pylgn.readthedocs.io"
 Source = "https://github.com/miladh/pylgn"
 Paper = "https://doi.org/10.1371/journal.pcbi.1006156"
+
+[tool.pytest.ini_options]
+addopts = ["--strict-markers"]
+markers = [
+    "core: builds and runs a network end to end through the core API",
+    "network: full-network responses checked against stored reference values",
+    "system: responses checked against analytical solutions",
+]

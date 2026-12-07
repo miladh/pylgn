@@ -11,25 +11,25 @@ license = "GPL-3.0-only"
 license-files = ["LICENSE"]
 authors = [{ name = "Milad H. Mobarhan" }]
 requires-python = ">=3.12"
+# The oldest versions that work, tested by the "Lowest versions" CI job
 dependencies = [
-    "matplotlib",
-    "numpy",
-    "pillow",
-    "quantities",
-    "scipy",
+    "matplotlib>=3.8",
+    "numpy>=1.26",
+    "pillow>=10",
+    "quantities>=0.16",
+    "scipy>=1.11.2",
 ]
 
 [dependency-groups]
 dev = [
     "coverage>=7.18.0",
-    "ipython",
-    "pytest",
+    "pytest>=8",
     "ruff>=0.17.6",
     "ty>=1.2.0",
 ]
 docs = [
-    "sphinx",
-    "sphinx-rtd-theme",
+    "sphinx>=7",
+    "sphinx-rtd-theme>=2",
 ]
 
 [project.urls]

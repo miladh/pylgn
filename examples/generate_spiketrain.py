@@ -36,7 +36,7 @@ rates = tls.scale_rates(rates, 60 * pq.Hz)
 # generate spike trains
 spike_trains = tls.generate_spike_train(rates, integrator.times)
 
-# visulize
+# visualize
 pylgn.plot.animate_spike_activity(
     spike_trains,
     times=integrator.times,

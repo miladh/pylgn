@@ -91,7 +91,7 @@ def test_core():
     # # print("Units irf_ft: ", relay.irf_ft.units)
     # print("Units resp: ", relay.response.units)
 
-    # visulize
+    # visualize
     # import matplotlib.pyplot as plt
     # # import matplotlib.animation as animation
     # # plt.imshow(relay.irf[0, :, :].real)

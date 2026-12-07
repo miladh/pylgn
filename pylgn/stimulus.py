@@ -607,7 +607,7 @@ def create_natural_movie(filename: str) -> StimulusFunction:
         Evaluate function
     """
     if not filename.endswith(".gif"):
-        raise NameError("unsupported fomat. use '.gif'", filename)
+        raise NameError("unsupported format. use '.gif'", filename)
 
     def evaluate(t, x, y):
         """

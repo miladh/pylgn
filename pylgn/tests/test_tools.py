@@ -1,6 +1,7 @@
-from pylgn.tools import*
-import quantities as pq
 import pytest
+import quantities as pq
+
+from pylgn.tools import *
 
 
 def test_heaviside_nonlinearity():

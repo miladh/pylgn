@@ -1,9 +1,10 @@
-from abc import abstractmethod
-import numpy as np
-import quantities as pq
 import warnings
 
-from .helper import epsilon, heaviside, kronecker_delta, first_kind_bessel
+import numpy as np
+import quantities as pq
+
+from .helper import epsilon, first_kind_bessel, heaviside, kronecker_delta
+
 
 def _check_valid_orient(orient):
     orient = orient.rescale(pq.deg) if isinstance(orient, pq.Quantity) else orient * pq.deg
@@ -17,14 +18,14 @@ def _check_valid_spatial_freq(kx_vec, ky_vec, kx_g, ky_g):
 
     for k, k_vec in zip([kx_g, ky_g], [kx_vec, ky_vec]):
         if not np.any(abs(k_vec - k) < epsilon) and not np.any(abs(k_vec + k) < epsilon):
-            raise ValueError("required freq ({}) doesn't exist in array. Use numerical integration instead".format(k))
+            raise ValueError(f"required freq ({k}) doesn't exist in array. Use numerical integration instead")
 
 
 def _check_valid_temporal_freq(w_vec, w_g):
     w_g = w_g if isinstance(w_g, pq.Quantity) else w_g * w_vec.units
 
     if not np.any(abs(w_vec - w_g) < epsilon):
-        raise ValueError("required freq ({}) doesn't exist in array. Use numerical integration instead".format(w_g))
+        raise ValueError(f"required freq ({w_g}) doesn't exist in array. Use numerical integration instead")
 
 
 def _convert_to_cartesian(angular_freq, wavenumber, orient):
@@ -308,10 +309,10 @@ def create_flashing_spot(contrast=1, patch_diameter=1*pq.deg,
 
     """
     if delay < 0:
-        raise ValueError("delay must be a postive number: ".format(delay))
+        raise ValueError(f"delay must be a positive number: {delay}")
 
     if duration < 0:
-        raise ValueError("duration must be a postive number: ".format(duration))
+        raise ValueError(f"duration must be a positive number: {duration}")
 
     patch_diameter = patch_diameter if isinstance(patch_diameter, pq.Quantity) else patch_diameter * pq.deg
 
@@ -365,10 +366,10 @@ def create_flashing_spot_ft(contrast=1, patch_diameter=1*pq.deg,
 
     """
     if delay < 0:
-        raise ValueError("delay must be a postive number: ".format(delay))
+        raise ValueError(f"delay must be a positive number: {delay}")
 
     if duration < 0:
-        raise ValueError("duration must be a postive number: ".format(duration))
+        raise ValueError(f"duration must be a positive number: {duration}")
 
     delay = delay if isinstance(delay, pq.Quantity) else delay * pq.ms
     duration = duration if isinstance(duration, pq.Quantity) else duration * pq.ms
@@ -425,10 +426,10 @@ def create_natural_image(filenames, delay=0*pq.ms, duration=0*pq.ms):
         filenames = [filenames]
 
     if delay < 0:
-        raise ValueError("delay must be a postive number: ".format(delay))
+        raise ValueError(f"delay must be a positive number: {delay}")
 
     if duration < 0:
-        raise ValueError("duration must be a postive number: ".format(duration))
+        raise ValueError(f"duration must be a positive number: {duration}")
 
     delay = delay if isinstance(delay, pq.Quantity) else delay * pq.ms
     duration = duration if isinstance(duration, pq.Quantity) else duration * pq.ms

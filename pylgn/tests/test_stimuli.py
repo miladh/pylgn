@@ -1,10 +1,14 @@
-import quantities as pq
 import numpy as np
 import pytest
+import quantities as pq
 
 import pylgn
-from pylgn.stimulus import (_check_valid_orient, _convert_to_cartesian,
-                            _check_valid_spatial_freq, _check_valid_temporal_freq)
+from pylgn.stimulus import (
+    _check_valid_orient,
+    _check_valid_spatial_freq,
+    _check_valid_temporal_freq,
+    _convert_to_cartesian,
+)
 
 
 def test_check_valid_spatial_freq():
@@ -252,14 +256,14 @@ def test_fullfield_grating():
                                                            wavenumber=0.785398163397448,
                                                            orient=180,
                                                            contrast=1.)
-        assert abs(stimulus(t=2.1*pq.s, x=2.30*pq.deg, y=-2.2*pq.deg) - -0.522498564716) < 1e-12
+    assert abs(stimulus(t=2.1*pq.s, x=2.30*pq.deg, y=-2.2*pq.deg) - -0.522498564716) < 1e-12
 
     with pytest.warns(UserWarning):
         stimulus = pylgn.stimulus.create_fullfield_grating(angular_freq=2.356194490192345*pq.kHz,
                                                            wavenumber=-0.39269908169872414,
                                                            orient=0,
                                                            contrast=2.1)
-        assert abs(stimulus(t=1.2*pq.ms, x=2.30*pq.deg, y=-2.2*pq.deg) - -0.726845819863) < 1e-12
+    assert abs(stimulus(t=1.2*pq.ms, x=2.30*pq.deg, y=-2.2*pq.deg) - -0.726845819863) < 1e-12
 
 
 def test_fullfield_grating_with_fft():
@@ -301,8 +305,8 @@ def test_patch_grating():
                                                        orient=180,
                                                        contrast=1.,
                                                        patch_diameter=8*pq.deg)
-        assert abs(stimulus(t=2.1*pq.s, x=2.30*pq.deg, y=-2.2*pq.deg) - -0.522498564716) < 1e-12
-        assert stimulus(t=1.2*pq.s, x=1.30*pq.deg, y=-7.34*pq.deg) == 0
+    assert abs(stimulus(t=2.1*pq.s, x=2.30*pq.deg, y=-2.2*pq.deg) - -0.522498564716) < 1e-12
+    assert stimulus(t=1.2*pq.s, x=1.30*pq.deg, y=-7.34*pq.deg) == 0
     with pytest.warns(UserWarning):
         stimulus = pylgn.stimulus.create_patch_grating(angular_freq=2.356194490192345*pq.kHz,
                                                        wavenumber=-0.39269908169872414,
@@ -310,8 +314,8 @@ def test_patch_grating():
                                                        contrast=2.1,
                                                        patch_diameter=8*pq.deg)
 
-        assert abs(stimulus(t=1.2*pq.ms, x=2.30*pq.deg, y=-2.2*pq.deg) - -0.726845819863) < 1e-12
-        assert stimulus(t=1.2*pq.s, x=1.30*pq.deg, y=-7.34*pq.deg) == 0
+    assert abs(stimulus(t=1.2*pq.ms, x=2.30*pq.deg, y=-2.2*pq.deg) - -0.726845819863) < 1e-12
+    assert stimulus(t=1.2*pq.s, x=1.30*pq.deg, y=-7.34*pq.deg) == 0
 
 
 def test_patch_grating_ft():
@@ -463,17 +467,17 @@ def test_flashing_spot_ft():
 
 def test_natural_image():
     with pytest.raises(ValueError):
-            stimulus = pylgn.stimulus.create_natural_image("",
-                                                           delay=0*pq.ms,
-                                                           duration=-20*pq.ms)
+            pylgn.stimulus.create_natural_image("",
+                                                delay=0*pq.ms,
+                                                duration=-20*pq.ms)
     with pytest.raises(ValueError):
-            stimulus = pylgn.stimulus.create_natural_image("",
-                                                           delay=-1*pq.ms,
-                                                           duration=-20*pq.ms)
+            pylgn.stimulus.create_natural_image("",
+                                                delay=-1*pq.ms,
+                                                duration=-20*pq.ms)
 
 
 def test_natural_movie():
-    stimulus = pylgn.stimulus.create_natural_movie("test.gif")
+    pylgn.stimulus.create_natural_movie("test.gif")
 
     with pytest.raises(NameError):
-            stimulus = pylgn.stimulus.create_natural_movie("")
+            pylgn.stimulus.create_natural_movie("")

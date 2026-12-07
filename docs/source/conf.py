@@ -1,5 +1,3 @@
-#!/usr/bin/env python3
-# -*- coding: utf-8 -*-
 #
 # pylgn documentation build configuration file, created by
 # sphinx-quickstart on Wed Mar 15 17:30:33 2017.
@@ -24,6 +22,7 @@
 
 import os
 import sys
+
 sys.path.insert(0, os.path.abspath("../../"))
 
 html_theme = "sphinx_rtd_theme"

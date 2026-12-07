@@ -1,7 +1,9 @@
-import numpy as np
 from abc import ABC, abstractmethod
 from collections import defaultdict
+
+import numpy as np
 import quantities as pq
+
 
 def _unpack_kernel_tuple(kernel):
     from inspect import signature
@@ -302,7 +304,7 @@ class Network:
         return self.integrator
 
     def create_descriptive_neuron(self, background_response=0/pq.s, kernel=None,
-                                  annotations={}):
+                                  annotations=None):
         """
         Create descriptive neuron
 
@@ -312,7 +314,7 @@ class Network:
             Background activity.
         kernel : function
             Impulse-response function.
-        annotations : dict
+        annotations : dict, optional
             Dictionary with various annotations.
 
         Returns
@@ -327,7 +329,7 @@ class Network:
         return neuron
 
     def create_ganglion_cell(self, background_response=0/pq.s, kernel=None,
-                             annotations={}):
+                             annotations=None):
         """
         Create ganglion cell
 
@@ -337,7 +339,7 @@ class Network:
             Background activity.
         kernel : function
             Impulse-response function.
-        annotations : dict
+        annotations : dict, optional
             Dictionary with various annotations.
 
         Returns
@@ -351,7 +353,7 @@ class Network:
 
         return ganglion
 
-    def create_relay_cell(self, background_response=0/pq.s, annotations={}):
+    def create_relay_cell(self, background_response=0/pq.s, annotations=None):
         """
         Create relay cell
 
@@ -359,7 +361,7 @@ class Network:
         ----------
         background_response : quantity scalar
             Background activity.
-        annotations : dict
+        annotations : dict, optional
             Dictionary with various annotations.
 
         Returns
@@ -377,7 +379,7 @@ class Network:
         return relay
 
     def create_cortical_cell(self, background_response=0/pq.s,
-                             annotations={}):
+                             annotations=None):
         """
         Create cortical cell
 
@@ -385,7 +387,7 @@ class Network:
         ----------
         background_response : quantity scalar
             Background activity.
-        annotations : dict
+        annotations : dict, optional
             Dictionary with various annotations.
 
         Returns
@@ -420,13 +422,13 @@ class Network:
 
         if not compute_fft:
             if not all(arg in ("w", "kx", "ky") for arg in closure_args):
-                raise TypeError("Fourier transformed stimulus closure should have w, kx, and ky as arguments, not {}".format(closure_args))
+                raise TypeError(f"Fourier transformed stimulus closure should have w, kx, and ky as arguments, not {closure_args}")
             w_vec, ky_vec, kx_vec = self.integrator.freq_meshgrid()
             stimulus_ft = closure(w=w_vec, kx=kx_vec, ky=ky_vec)
             self.stimulus.ft = stimulus_ft
         else:
             if not all(arg in ("t", "x", "y") for arg in closure_args):
-                raise TypeError("Stimulus closure should have t, x, and y as arguments, not {} for computing FFT".format(closure_args))
+                raise TypeError(f"Stimulus closure should have t, x, and y as arguments, not {closure_args} for computing FFT")
             t_vec, y_vec, x_vec = self.integrator.meshgrid()
             self.stimulus.ft = self.integrator.compute_fft(closure(t=t_vec,
                                                                    x=x_vec,
@@ -613,7 +615,7 @@ class Neuron(ABC):
         self.response_ft_is_computed = False
         self.annotations = {"background_response": background_response}
         self.annotations.update({"connections": defaultdict(list)})
-        self.annotate(annotations)
+        self.annotate(annotations or {})
 
     def annotate(self, annotations):
         """
@@ -659,7 +661,6 @@ class Neuron(ABC):
         Evaluates the Fourier transform of
         impulse-response function
         """
-        pass
 
     @property
     def center_response(self):
@@ -677,7 +678,7 @@ class Neuron(ABC):
 
 
 class DescriptiveNeuron(Neuron):
-    def __init__(self, background_response, kernel, annotations={}):
+    def __init__(self, background_response, kernel, annotations=None):
         """
         Descriptive neuron constructor
 
@@ -687,7 +688,7 @@ class DescriptiveNeuron(Neuron):
             Background activity.
         kernel : function
             Impulse-response function.
-        annotations : dict
+        annotations : dict, optional
             Dictionary with various annotations.
         """
         Neuron.__init__(self, background_response, annotations)
@@ -724,7 +725,7 @@ class DescriptiveNeuron(Neuron):
 
 class Ganglion(Neuron):
 
-    def __init__(self, background_response, kernel, annotations={}):
+    def __init__(self, background_response, kernel, annotations=None):
         """
         Ganglion constructor
 
@@ -734,7 +735,7 @@ class Ganglion(Neuron):
             Background activity.
         kernel : function
             Impulse-response function.
-        annotations : dict
+        annotations : dict, optional
             Dictionary with various annotations.
         """
         from .kernels.spatial import create_dog_ft
@@ -776,7 +777,7 @@ class Ganglion(Neuron):
 
 
 class Relay(Neuron):
-    def __init__(self, background_response, annotations={}):
+    def __init__(self, background_response, annotations=None):
         """
         Relay constructor
 
@@ -785,7 +786,7 @@ class Relay(Neuron):
         background_response : quantity scalar
             Background activity.
 
-        annotations : dict
+        annotations : dict, optional
             Dictionary with various annotations.
         """
         Neuron.__init__(self, background_response, annotations)
@@ -820,7 +821,7 @@ class Relay(Neuron):
 
 
 class Cortical(Neuron):
-    def __init__(self, background_response, annotations={}):
+    def __init__(self, background_response, annotations=None):
         """
         Cortical constructor
 
@@ -829,7 +830,7 @@ class Cortical(Neuron):
         background_response : quantity scalar
             Background activity.
 
-        annotations : dict
+        annotations : dict, optional
             Dictionary with various annotations.
         """
         Neuron.__init__(self, background_response, annotations)

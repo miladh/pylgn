@@ -3,6 +3,6 @@
 Integrator
 ==========
 
-.. automodule:: pylgn.core
-   :members: Integrator
+.. autoclass:: pylgn.core.Integrator
+   :members:
    :undoc-members:

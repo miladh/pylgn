@@ -7,8 +7,8 @@ Documentation of Neuron classes.
 Neuron
 '''''''
 
-.. automodule:: pylgn.core
-   :members: Neuron
+.. autoclass:: pylgn.core.Neuron
+   :members:
    :undoc-members:
 
 

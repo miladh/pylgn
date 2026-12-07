@@ -19,6 +19,8 @@ pyLGN is a visual stimulus-driven simulator of spatiotemporal cell responses in 
    integrator
    kernels
    stimulus
+   tools
+   plot
    types
    citing
 
@@ -46,6 +48,9 @@ API reference
   * :ref:`integrator`
   * :ref:`kernels`
   * :ref:`stimulus`
+  * :ref:`tools`
+  * :ref:`plot`
+  * :ref:`types`
 
 
 .. currentmodule:: pylgn

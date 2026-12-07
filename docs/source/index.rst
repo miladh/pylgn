@@ -1,19 +1,26 @@
-.. pylgn documentation master file, created by
-   sphinx-quickstart on Wed Mar 15 17:30:33 2017.
-   You can adapt this file completely to your liking, but it should at least
-   contain the root `toctree` directive.
+pyLGN
+=====
 
-Welcome to pyLGN's documentation!
-=================================
-pyLGN is a visual stimulus-driven simulator of spatiotemporal cell responses in the early part of the visual system consisting of the retina, lateral geniculate nucleus (LGN) and primary visual cortex. The simulator is based on a mechanistic, firing rate model that incorporates the influence of thalamocortical loops, in addition to the feedforward responses. The advantage of the simulator lies in its computational and conceptual ease, allowing for fast and comprehensive exploration of various scenarios for the organization of the LGN circuit.
+pyLGN simulates how cells in the early visual system respond to visual stimuli: ganglion
+cells in the retina, relay cells in the lateral geniculate nucleus (LGN), and cells in
+primary visual cortex. Its firing-rate model includes both the feedforward pathway and the
+feedback loop between thalamus and cortex. Responses are computed in Fourier space, which
+keeps the model fast and simple to explore.
+
+New to pyLGN? Install it, then follow :ref:`quick`.
 
 .. toctree::
    :maxdepth: 1
-   :hidden:
+   :caption: User guide
 
    installation
    quick
    examples
+
+.. toctree::
+   :maxdepth: 1
+   :caption: API reference
+
    network
    neurons
    integrator
@@ -22,35 +29,9 @@ pyLGN is a visual stimulus-driven simulator of spatiotemporal cell responses in 
    tools
    plot
    types
+
+.. toctree::
+   :maxdepth: 1
+   :caption: About
+
    citing
-
-Where to start
---------------
-* :ref:`Installation <installation>`
-* :ref:`Getting started <quick>`
-
-Examples
---------
-  * :ref:`einevoll_2000`.
-  * :ref:`einevoll_2005`.
-  * :ref:`einevoll_2012`.
-
-  * :ref:`natural_stimulus`.
-  * :ref:`generate_spiketrain`.
-
-
-
-API reference
--------------
-
-  * :ref:`network`
-  * :ref:`neurons`
-  * :ref:`integrator`
-  * :ref:`kernels`
-  * :ref:`stimulus`
-  * :ref:`tools`
-  * :ref:`plot`
-  * :ref:`types`
-
-
-.. currentmodule:: pylgn

@@ -1,28 +1,34 @@
 .. _natural_stimulus:
 
-Using natural scenes and natural movies as stimulus
-===================================================
+Natural images and movies
+=========================
 
-Natural scene
-''''''''''''''
-In this example a static image is shown in 80 ms after a 40 ms delay.
+Natural image
+-------------
+
+This example shows a photo to a population of ganglion cells for 80 ms, after a 40 ms delay.
 
 .. literalinclude:: ../../../examples/natural_stimulus.py
     :language: python
 
-The image, ``examples/natural_scene.png``, is a "cameraman" photo by Lav Varshney, released as CC0 and taken from `scikit-image <https://scikit-image.org>`_. The response of the ganglion cells is shown as a heatmap from blue to red (low to high response).
+The response is shown from blue to red, low to high. The image,
+``examples/natural_scene.png``, is a "cameraman" photo by Lav Varshney, released as CC0 and
+taken from `scikit-image <https://scikit-image.org>`_.
 
 .. figure:: ../../images/natural_scene.gif
       :scale: 160 %
       :align: center
 
 Natural movie
-''''''''''''''
-Natural movies can be given as GIFs:
+-------------
+
+Give a movie as a GIF:
 
 .. code-block:: python
 
-          stimulus = pylgn.stimulus.create_natural_movie(filename="natural_scene.gif")
+    stimulus = pylgn.stimulus.create_natural_movie(filename="natural_scene.gif")
 
-.. note::
-    If GIF file do not have a "duration" key (time between frames) 30 ms is used by default. See `Pillow documentation <https://pillow.readthedocs.io/en/stable/handbook/image-file-formats.html>`_ for details.
+Each frame lasts as long as the GIF's frame duration says, or 30 ms if the GIF doesn't give
+one. See the
+`Pillow documentation <https://pillow.readthedocs.io/en/stable/handbook/image-file-formats.html>`_
+for details.

@@ -1,22 +1,24 @@
 .. _generate_spiketrain:
 
-Generate spike trains
-=====================
+Spike trains
+============
 
-In this example a static image is shown in 80 ms after a 40 ms delay.
+This example turns the response to a natural image into spike trains. First, compute the
+response of a ganglion cell population to an image shown for 80 ms after a 40 ms delay:
 
 .. literalinclude:: ../../../examples/generate_spiketrain.py
     :language: python
     :end-at: network.compute_response(ganglion)
 
-The calculated rates can be converted to spikes via a nonstationary Poisson process:
+Then set negative rates to zero, scale the rates to a mean of 60 Hz, and draw spikes from a
+Poisson process whose rate follows the response:
 
 .. literalinclude:: ../../../examples/generate_spiketrain.py
     :language: python
     :start-at: # apply static nonlinearity
     :end-at: spike_trains = tls.generate_spike_train
 
-In the animation below the generated spikes at each location are shown as dots:
+Animate the spikes, as a dot at each neuron's position:
 
 .. literalinclude:: ../../../examples/generate_spiketrain.py
     :language: python
@@ -27,7 +29,7 @@ In the animation below the generated spikes at each location are shown as dots:
       :scale: 100 %
       :align: center
 
-A simple raster plot of individual locations can be created using:
+Or draw a raster plot of some of the neurons:
 
 .. literalinclude:: ../../../examples/generate_spiketrain.py
     :language: python

@@ -1,10 +1,9 @@
+import matplotlib.pyplot as plt
 import numpy as np
 import quantities as pq
-import matplotlib.pyplot as plt
 
 import pylgn
 import pylgn.kernels as kernel
-
 
 patch_diameter = np.linspace(0, 14, 50) * pq.deg
 R_g = np.zeros(len(patch_diameter)) / pq.s

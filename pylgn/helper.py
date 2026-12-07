@@ -1,5 +1,5 @@
-import quantities as pq
 import numpy as np
+import quantities as pq
 
 epsilon = 1e-12
 

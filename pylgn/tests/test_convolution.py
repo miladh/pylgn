@@ -1,12 +1,15 @@
 import quantities as pq
-import numpy as np
 
 import pylgn
-import pylgn.kernels as kernel
 import pylgn.kernels.spatial as spl
 import pylgn.kernels.temporal as tpl
-from .helper import (create_temporal_delta, create_biphasic,
-                     create_spatial_delta, create_gauss)
+
+from .helper import (
+    create_biphasic,
+    create_gauss,
+    create_spatial_delta,
+    create_temporal_delta,
+)
 
 
 def test_delta_delta():

@@ -1,9 +1,8 @@
 import numpy as np
-import quantities as pq
 import pytest
+import quantities as pq
 
 import pylgn
-import pylgn.kernels as kernel
 import pylgn.kernels.spatial as spl
 import pylgn.kernels.temporal as tpl
 

@@ -92,8 +92,9 @@ pyLGN has the following dependencies:
 
 The repo has a [devcontainer](.devcontainer) with everything set up. Without it, install [uv](https://docs.astral.sh/uv/) and run:
 
-    uv sync        # create .venv with pylgn and the dev tools
-    uv run pytest  # run the tests
+    uv sync              # create .venv with pylgn and the dev tools
+    uv run pytest        # run the tests
+    uv run ruff check    # lint; add --fix to apply the safe fixes
 
 To build the docs into `docs/build/html`:
 

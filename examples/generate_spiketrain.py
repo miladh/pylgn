@@ -1,7 +1,8 @@
+import quantities as pq
+
 import pylgn
 import pylgn.kernels.spatial as spl
 import pylgn.kernels.temporal as tpl
-import quantities as pq
 
 # create network
 network = pylgn.Network()

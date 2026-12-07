@@ -269,9 +269,9 @@ def create_patch_grating(
 
         Parameters
         ----------
-        w : float/quantity scalar
-        kx : float/quantity scalar
-        ky : float/quantity scalar
+        t : float/quantity scalar
+        x : float/quantity scalar
+        y : float/quantity scalar
 
         Returns
         -------

@@ -117,9 +117,9 @@ class Integrator:
     temporal_angular_freqs
     spatial_angular_freqs
     Nt : int
-         Number of spatial points.
-    Nr : int
          Number of temporal points
+    Nr : int
+         Number of spatial points
     dt : quantity scalar
          Temporal resolution
     dr : quantity scalar

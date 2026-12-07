@@ -31,7 +31,7 @@ The complete code and a step-by-step explanation is given below:
           network = pylgn.Network()
 
           # create integrator
-          integrator = network.create_integrator(nt=5, nr=7, dt=1, dr=1)
+          integrator = network.create_integrator(nt=5, nr=7, dt=1, dr=0.1)
 
           # create neurons
           ganglion = network.create_ganglion_cell()
@@ -75,7 +75,7 @@ First step is to import pyLGN, including the spatial and temporal kernels, and c
 
 Create integrator
 '''''''''''''''''
-Next we create an integrator with :math:`2^{nt}` and :math:`2^{ns}` spatial and temporal points, respectively. The temporal and spatial resolutions are :code:`dt=1` (ms) and :code:`dr=0.1` (deg), respectively. Note that if units are not given for the resolutions, "ms" and "deg" are used by default.
+Next we create an integrator with :math:`2^{nt}` temporal and :math:`2^{nr}` spatial points. The temporal and spatial resolutions are :code:`dt=1` (ms) and :code:`dr=0.1` (deg), respectively. Note that if units are not given for the resolutions, "ms" and "deg" are used by default.
 
 
 
@@ -104,10 +104,14 @@ Cells can be added to the network using :code:`create_<name>_cell()` method:
 
 The various neuron attributes are stored in a dictionary on the neuron objects:
 
-    .. code-block:: python
+.. doctest::
 
-              >>> print(ganglion.annotations)
-              {'background_response': array(0.0) * 1/s, 'kernel': {'spatial': {'center': {'params': {'A': 1, 'a': array(0.62) * deg}, 'type': 'create_gauss_ft'}, 'surround': {'params': {'A': 0.85, 'a': array(1.26) * deg}, 'type': 'create_gauss_ft'}, 'type': 'create_dog_ft'}, 'temporal': {'params': {'delay': array(0.0) * ms}, 'type': 'create_delta_ft'}}}
+    >>> sorted(ganglion.annotations)
+    ['background_response', 'connections', 'kernel']
+    >>> ganglion.annotations["kernel"]["spatial"]["type"]
+    'create_dog_ft'
+    >>> ganglion.annotations["kernel"]["temporal"]["type"]
+    'create_biphasic_ft'
 
 
 Connect neurons
@@ -126,10 +130,13 @@ If a separable kernel is used a tuple consisting of the spatial and temporal par
 .. note::
     The kernel parameters can be received using:
 
-    .. code-block:: python
+    .. doctest::
 
-            >>> print(pylgn.closure_params(Krg_r))
-            {'params': {'A': 1, 'a': array(0.62) * deg}, 'type': 'create_gauss_ft'}
+        >>> params = pylgn.closure_params(Krg_r)
+        >>> params["type"]
+        'create_gauss_ft'
+        >>> sorted(params["params"])
+        ['A', 'a', 'dx', 'dy']
 
 
 Create stimulus
@@ -142,7 +149,7 @@ In this example we use frequencies from these arrays:
 .. testcode::
 
           k_g = integrator.spatial_angular_freqs[3]
-          w_g = integrator.temporal_angular_freqs[1]
+          w_g = -integrator.temporal_angular_freqs[1]
           stimulus = pylgn.stimulus.create_fullfield_grating_ft(angular_freq=w_g,
                                                                 wavenumber=k_g,
                                                                 orient=0.0)

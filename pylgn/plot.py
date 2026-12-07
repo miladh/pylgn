@@ -15,7 +15,7 @@ from .typing import QuantityArray
 
 class MidpointNormalize(colors.Normalize):
     """
-    https://matplotlib.org/gallery/userdemo/colormap_normalizations.html
+    https://matplotlib.org/stable/users/explain/colors/colormapnorms.html
     """
 
     def __init__(

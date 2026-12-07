@@ -103,9 +103,9 @@ def animate_cube(cube, title=None, dt=None,
         return im, ttl
 
     ttl = plt.suptitle("")
-    im = plt.imshow(cube[0, :, :], animated=True, vmin=vmin, vmax=vmax,
+    im = plt.imshow(cube[0, :, :], animated=True,
                     origin="lower", cmap=cmap,
-                    norm=MidpointNormalize(midpoint=0.))
+                    norm=MidpointNormalize(vmin=vmin, vmax=vmax, midpoint=0.))
 
     plt.tight_layout()
     plt.subplots_adjust(top=0.9)

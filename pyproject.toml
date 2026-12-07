@@ -19,6 +19,12 @@ dependencies = [
     "scipy",
 ]
 
+[dependency-groups]
+dev = [
+    "ipython",
+    "pytest",
+]
+
 [project.urls]
 Documentation = "https://pylgn.readthedocs.io"
 Source = "https://github.com/miladh/pylgn"

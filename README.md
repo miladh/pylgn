@@ -14,6 +14,7 @@ pyLGN is a visual stimulus-driven simulator of spatiotemporal cell responses in 
 - [Documentation](#documentation)
 - [Installation](#installation)
 - [Dependencies](#dependencies)
+- [Development](#development)
 - [Citation](#citation)
 
 ### Example
@@ -88,6 +89,13 @@ pyLGN has the following dependencies:
 - `scipy`
 - `pillow`
 - `quantities`
+
+### Development
+
+The repo has a [devcontainer](.devcontainer) with everything set up. Without it, install [uv](https://docs.astral.sh/uv/) and run:
+
+    uv sync        # create .venv with pylgn and the dev tools
+    uv run pytest  # run the tests
 
 ### Citation
 If you use pyLGN in your work, please cite:

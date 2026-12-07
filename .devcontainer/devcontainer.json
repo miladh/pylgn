@@ -18,7 +18,10 @@
   "mounts": [
     "source=pylgn-claude-config,target=/home/vscode/.claude,type=volume"
   ],
-  "postCreateCommand": "pip install --user -e .",
+  "containerEnv": {
+    "UV_LINK_MODE": "copy"
+  },
+  "postCreateCommand": "uv sync",
   "postStartCommand": "sudo mkdir -p /home/vscode/.claude && sudo chown -R vscode:vscode /home/vscode/.claude",
   "customizations": {
     "vscode": {
@@ -26,7 +29,10 @@
         "ms-python.python",
         "ms-python.vscode-pylance",
         "anthropic.claude-code"
-      ]
+      ],
+      "settings": {
+        "python.defaultInterpreterPath": "${containerWorkspaceFolder}/.venv/bin/python"
+      }
     }
   },
   "remoteUser": "vscode"

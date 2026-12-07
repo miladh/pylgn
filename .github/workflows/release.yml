@@ -77,7 +77,7 @@ jobs:
     # The environment can require an approval before anything is uploaded
     environment:
       name: pypi
-      url: https://pypi.org/project/pylgn/
+      url: https://pypi.org/project/cinpla-pylgn/
     permissions:
       contents: read # to download the release files
       id-token: write # for PyPI's trusted publishing: no token is stored anywhere

@@ -1,6 +1,6 @@
-[![Project Status: Active - The project has reached a stable, usable state and is being actively developed.](http://www.repostatus.org/badges/latest/active.svg)](http://www.repostatus.org/#active)
-[![Anaconda-Server Badge](https://anaconda.org/cinpla/pylgn/badges/installer/conda.svg)](https://anaconda.org/cinpla/pylgn)
-[![Documentation Status](https://readthedocs.org/projects/pylgn/badge/?version=latest)](http://pylgn.readthedocs.io/en/latest/?badge=latest)
+[![CI](https://github.com/miladh/pylgn/actions/workflows/ci.yml/badge.svg?branch=dev)](https://github.com/miladh/pylgn/actions/workflows/ci.yml)
+[![Documentation Status](https://readthedocs.org/projects/pylgn/badge/?version=latest)](https://pylgn.readthedocs.io/en/latest/)
+[![Project Status: Active - The project has reached a stable, usable state and is being actively developed.](https://www.repostatus.org/badges/latest/active.svg)](https://www.repostatus.org/#active)
 
 
 
@@ -47,7 +47,7 @@ network.set_stimulus(stimulus, compute_fft=True)
 # compute
 network.compute_response(ganglion)
 
-# visulize
+# visualize
 pylgn.plot.animate_cube(ganglion.response,
                         title="Ganglion cell responses",
                         dt=integrator.dt.rescale("ms"))
@@ -55,29 +55,25 @@ pylgn.plot.animate_cube(ganglion.response,
 
 The resulting response is shown below:
 <p align="center">
-  <img width="384" height="288" src="https://github.com/miladh/pylgn/blob/dev/docs/images/natural_scene.gif">
+  <img width="384" height="288" src="docs/images/natural_scene.gif">
 </p>
 
 
 ### Documentation 
-- The documentation for pyLGN can be found at http://pylgn.rtfd.io/.
+- The documentation for pyLGN can be found at https://pylgn.readthedocs.io.
 
 - Scientific paper: [Mobarhan MH, Halnes G, Martínez-Cañada P, Hafting T, Fyhn M, Einevoll G. (2018). PLOS Computational Biology 14(5): e1006156. https://doi.org/10.1371/journal.pcbi.1006156](https://doi.org/10.1371/journal.pcbi.1006156)
 
 
 ### Installation
 
-pyLGN can easily be installed using [conda](https://www.anaconda.com/download/):
-
-    conda install -c defaults -c conda-forge -c cinpla pylgn
-
-To install a specific version use:
-
-    conda install -c defaults -c conda-forge -c cinpla pylgn=0.91
-
-pyLGN can also be installed from GitHub with pip, which installs the [dependencies](#dependencies) too:
+Install the latest version from GitHub with pip, which also installs the [dependencies](#dependencies):
 
     pip install git+https://github.com/miladh/pylgn
+
+The 2018 release (0.92) is still on the [cinpla conda channel](https://anaconda.org/cinpla/pylgn). It runs on Python 3.10 or older:
+
+    conda install -c conda-forge -c cinpla pylgn=0.92
 
 ### Dependencies
 

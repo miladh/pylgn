@@ -1,8 +1,10 @@
 import warnings
+from collections.abc import Sequence
 
 import numpy as np
 import quantities as pq
 
+from ._typing import Scalar, StimulusFT, StimulusFunction
 from .helper import epsilon, first_kind_bessel, heaviside, kronecker_delta
 
 
@@ -72,8 +74,11 @@ def _convert_to_cartesian(angular_freq, wavenumber, orient):
 
 
 def create_fullfield_grating(
-    angular_freq=0 * pq.Hz, wavenumber=0 / pq.deg, orient=0 * pq.deg, contrast=1
-):
+    angular_freq: Scalar = 0 * pq.Hz,
+    wavenumber: Scalar = 0 / pq.deg,
+    orient: Scalar = 0 * pq.deg,
+    contrast: float = 1,
+) -> StimulusFunction:
     """
     Create full-field grating
 
@@ -124,8 +129,11 @@ def create_fullfield_grating(
 
 
 def create_fullfield_grating_ft(
-    angular_freq=0 * pq.Hz, wavenumber=0 / pq.deg, orient=0 * pq.deg, contrast=1
-):
+    angular_freq: Scalar = 0 * pq.Hz,
+    wavenumber: Scalar = 0 / pq.deg,
+    orient: Scalar = 0 * pq.deg,
+    contrast: float = 1,
+) -> StimulusFT:
     """
     Create Fourier transformed full-field grating
 
@@ -214,12 +222,12 @@ def create_fullfield_grating_ft(
 
 
 def create_patch_grating(
-    angular_freq=0 * pq.Hz,
-    wavenumber=0 / pq.deg,
-    orient=0 * pq.deg,
-    contrast=1,
-    patch_diameter=1 * pq.deg,
-):
+    angular_freq: Scalar = 0 * pq.Hz,
+    wavenumber: Scalar = 0 / pq.deg,
+    orient: Scalar = 0 * pq.deg,
+    contrast: float = 1,
+    patch_diameter: Scalar = 1 * pq.deg,
+) -> StimulusFunction:
     """
     Create patch grating
 
@@ -281,12 +289,12 @@ def create_patch_grating(
 
 
 def create_patch_grating_ft(
-    angular_freq=0 * pq.Hz,
-    wavenumber=0 / pq.deg,
-    orient=0 * pq.deg,
-    contrast=1,
-    patch_diameter=1 * pq.deg,
-):
+    angular_freq: Scalar = 0 * pq.Hz,
+    wavenumber: Scalar = 0 / pq.deg,
+    orient: Scalar = 0 * pq.deg,
+    contrast: float = 1,
+    patch_diameter: Scalar = 1 * pq.deg,
+) -> StimulusFT:
     """
     Create Fourier transformed patch grating
 
@@ -367,8 +375,11 @@ def create_patch_grating_ft(
 
 
 def create_flashing_spot(
-    contrast=1, patch_diameter=1 * pq.deg, delay=0 * pq.ms, duration=0 * pq.ms
-):
+    contrast: float = 1,
+    patch_diameter: Scalar = 1 * pq.deg,
+    delay: Scalar = 0 * pq.ms,
+    duration: Scalar = 0 * pq.ms,
+) -> StimulusFunction:
     """
     Create flashing spot
 
@@ -432,8 +443,11 @@ def create_flashing_spot(
 
 
 def create_flashing_spot_ft(
-    contrast=1, patch_diameter=1 * pq.deg, delay=0 * pq.ms, duration=0 * pq.ms
-):
+    contrast: float = 1,
+    patch_diameter: Scalar = 1 * pq.deg,
+    delay: Scalar = 0 * pq.ms,
+    duration: Scalar = 0 * pq.ms,
+) -> StimulusFT:
     # TODO write tests
     """
     Create Fourier transformed flashing spot
@@ -464,6 +478,11 @@ def create_flashing_spot_ft(
 
     delay = delay if isinstance(delay, pq.Quantity) else delay * pq.ms
     duration = duration if isinstance(duration, pq.Quantity) else duration * pq.ms
+    patch_diameter = (
+        patch_diameter
+        if isinstance(patch_diameter, pq.Quantity)
+        else patch_diameter * pq.deg
+    )
 
     def evaluate(w, kx, ky):
         """
@@ -497,7 +516,11 @@ def create_flashing_spot_ft(
     return evaluate
 
 
-def create_natural_image(filenames, delay=0 * pq.ms, duration=0 * pq.ms):
+def create_natural_image(
+    filenames: str | Sequence[str],
+    delay: Scalar = 0 * pq.ms,
+    duration: Scalar = 0 * pq.ms,
+) -> StimulusFunction:
     """
     Creates natural image stimulus
 
@@ -569,7 +592,7 @@ def create_natural_image(filenames, delay=0 * pq.ms, duration=0 * pq.ms):
     return evaluate
 
 
-def create_natural_movie(filename):
+def create_natural_movie(filename: str) -> StimulusFunction:
     """
     Creates natural movie stimulus
 

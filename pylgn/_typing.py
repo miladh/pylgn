@@ -33,3 +33,16 @@ class TemporalKernelFT(Protocol):
     """Fourier transform of a temporal kernel, called with angular frequencies w."""
 
     def __call__(self, w: Values) -> Result: ...
+
+
+class StimulusFunction(Protocol):
+    """A stimulus, called with times t and positions x and y."""
+
+    def __call__(self, t: Values, x: Values, y: Values) -> Result: ...
+
+
+class StimulusFT(Protocol):
+    """Fourier transform of a stimulus, called with angular frequencies w and
+    angular wavenumbers kx and ky."""
+
+    def __call__(self, w: Values, kx: Values, ky: Values) -> Result: ...

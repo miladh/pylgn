@@ -422,7 +422,7 @@ def test_patch_grating_ft():
     assert (
         abs(
             stimulus(w=[-3.1, 3.1] * pq.Hz, kx=4.3 / pq.deg, ky=0 / pq.deg)
-            - [-0.0318182867085, 0.3979679193988]
+            - np.array([-0.0318182867085, 0.3979679193988])
         )
         < 1e-12
     ).all()
@@ -434,7 +434,7 @@ def test_patch_grating_ft():
     assert (
         abs(
             stimulus(w=[-3.1, 3.1] * pq.Hz, kx=4.3 / pq.deg, ky=0 / pq.deg)
-            - [-0.0318182867085, 0.3979679193988]
+            - np.array([-0.0318182867085, 0.3979679193988])
         )
         < 1e-12
     ).all()
@@ -446,7 +446,7 @@ def test_patch_grating_ft():
     assert (
         abs(
             stimulus(w=[3.1, -3.1] * pq.Hz, kx=4.3 / pq.deg, ky=0 / pq.deg)
-            - [0.3979679193988, -0.0318182867085]
+            - np.array([0.3979679193988, -0.0318182867085])
         )
         < 1e-12
     ).all()
@@ -459,7 +459,7 @@ def test_patch_grating_ft():
     assert (
         abs(
             stimulus(w=[3.1, -3.1] * pq.Hz, kx=4.3 / pq.deg, ky=0 / pq.deg)
-            - [0.3979679193988, -0.0318182867085]
+            - np.array([0.3979679193988, -0.0318182867085])
         )
         < 1e-12
     ).all()
@@ -473,7 +473,7 @@ def test_patch_grating_ft():
     assert (
         abs(
             stimulus(w=[-3.1, 3.1] * pq.Hz, kx=-4.3 / pq.deg, ky=0 / pq.deg)
-            - [-0.3274845723539, 39.0008561010789]
+            - np.array([-0.3274845723539, 39.0008561010789])
         )
         < 1e-12
     ).all()
@@ -568,3 +568,13 @@ def test_natural_movie():
 
     with pytest.raises(NameError):
         pylgn.stimulus.create_natural_movie("")
+
+
+def test_flashing_spot_ft_plain_diameter():
+    # A plain number is taken to be in degrees, as for the other stimuli
+    args = {"w": 1 * pq.Hz, "kx": 1 / pq.deg, "ky": 0 / pq.deg}
+    plain = pylgn.stimulus.create_flashing_spot_ft(patch_diameter=2, duration=10)
+    in_deg = pylgn.stimulus.create_flashing_spot_ft(
+        patch_diameter=2 * pq.deg, duration=10 * pq.ms
+    )
+    assert plain(**args) == in_deg(**args)

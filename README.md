@@ -1,5 +1,6 @@
 [![CI](https://github.com/miladh/pylgn/actions/workflows/ci.yml/badge.svg?branch=dev)](https://github.com/miladh/pylgn/actions/workflows/ci.yml)
 [![Documentation Status](https://readthedocs.org/projects/pylgn/badge/?version=latest)](https://pylgn.readthedocs.io/en/latest/)
+[![codecov](https://codecov.io/gh/miladh/pylgn/branch/dev/graph/badge.svg)](https://codecov.io/gh/miladh/pylgn)
 [![Project Status: Active - The project has reached a stable, usable state and is being actively developed.](https://www.repostatus.org/badges/latest/active.svg)](https://www.repostatus.org/#active)
 
 

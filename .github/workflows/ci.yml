@@ -36,6 +36,14 @@ jobs:
       # The same table on the run's summary page, once per run
       - if: matrix.python-version == '3.15'
         run: uv run coverage report --format=markdown >> "$GITHUB_STEP_SUMMARY"
+      # Codecov shows coverage on PRs and keeps its history; codecov.yml configures it
+      - if: matrix.python-version == '3.15'
+        run: uv run coverage xml
+      - if: matrix.python-version == '3.15'
+        uses: codecov/codecov-action@v5
+        with:
+          token: ${{ secrets.CODECOV_TOKEN }}
+          files: coverage.xml
 
   lint:
     name: Lint

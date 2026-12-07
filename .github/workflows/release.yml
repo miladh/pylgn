@@ -1,10 +1,10 @@
-# Releases pyLGN when a new version in pyproject.toml reaches dev:
+# Releases pyLGN when a new version in pyproject.toml reaches main:
 # tags the commit vX.Y, creates a GitHub Release, then publishes to PyPI.
 name: Release
 
 on:
   push:
-    branches: [dev]
+    branches: [main]
     paths: [pyproject.toml]
 
 # One release at a time, and never cancel one halfway

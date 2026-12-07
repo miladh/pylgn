@@ -1,5 +1,5 @@
 # Once a week, open one grouped PR per kind of dependency that is outdated.
-# PRs target the default branch (dev), where CI tests them.
+# PRs target the default branch (main), where CI tests them.
 version: 2
 updates:
   - package-ecosystem: uv

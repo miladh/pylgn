@@ -1,6 +1,6 @@
-[![CI](https://github.com/miladh/pylgn/actions/workflows/ci.yml/badge.svg?branch=dev)](https://github.com/miladh/pylgn/actions/workflows/ci.yml)
+[![CI](https://github.com/miladh/pylgn/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/miladh/pylgn/actions/workflows/ci.yml)
 [![Documentation Status](https://readthedocs.org/projects/pylgn/badge/?version=latest)](https://pylgn.readthedocs.io/en/latest/)
-[![codecov](https://codecov.io/gh/miladh/pylgn/branch/dev/graph/badge.svg)](https://codecov.io/gh/miladh/pylgn)
+[![codecov](https://codecov.io/gh/miladh/pylgn/branch/main/graph/badge.svg)](https://codecov.io/gh/miladh/pylgn)
 [![Project Status: Active - The project has reached a stable, usable state and is being actively developed.](https://www.repostatus.org/badges/latest/active.svg)](https://www.repostatus.org/#active)
 
 
@@ -54,11 +54,11 @@ pylgn.plot.animate_cube(
 )
 ```
 
-Run it from the [examples](https://github.com/miladh/pylgn/tree/dev/examples) folder, where the image is. The image is a "cameraman" photo by Lav Varshney, released as CC0 and taken from [scikit-image](https://scikit-image.org).
+Run it from the [examples](https://github.com/miladh/pylgn/tree/main/examples) folder, where the image is. The image is a "cameraman" photo by Lav Varshney, released as CC0 and taken from [scikit-image](https://scikit-image.org).
 
 The resulting response is shown below:
 <p align="center">
-  <img width="384" height="288" src="https://raw.githubusercontent.com/miladh/pylgn/dev/docs/images/natural_scene.gif">
+  <img width="384" height="288" src="https://raw.githubusercontent.com/miladh/pylgn/main/docs/images/natural_scene.gif">
 </p>
 
 
@@ -116,8 +116,8 @@ To build the docs into `docs/build/html`:
 To release, raise `version` in `pyproject.toml` in a PR. Versions follow
 [Semantic Versioning](https://semver.org): raise the patch number (0.93.**1**) for bug fixes,
 the minor number (0.**94**.0) for new features, and the major number (**2**.0.0) for changes
-that break existing code. When the PR is merged into `dev`, the
-[release workflow](https://github.com/miladh/pylgn/blob/dev/.github/workflows/release.yml)
+that break existing code. When the PR is merged into `main`, the
+[release workflow](https://github.com/miladh/pylgn/blob/main/.github/workflows/release.yml)
 tags the commit, creates a GitHub Release and publishes to PyPI.
 
 ### Citation

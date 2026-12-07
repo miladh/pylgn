@@ -103,6 +103,11 @@ The repo has a [devcontainer](https://github.com/miladh/pylgn/tree/dev/.devconta
     uv run ruff format   # format the code
     uv run ty check      # check the types
 
+To see which lines the tests don't reach:
+
+    uv run coverage run -m pytest
+    uv run coverage report
+
 To build the docs into `docs/build/html`:
 
     uv run --group docs sphinx-build docs/source docs/build/html

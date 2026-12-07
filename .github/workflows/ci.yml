@@ -29,7 +29,13 @@ jobs:
           python-version: ${{ matrix.python-version }}
       # --locked fails if uv.lock is out of date with pyproject.toml
       - run: uv sync --locked
-      - run: uv run pytest
+      # Runs the tests and records which lines of pylgn/ they reach
+      - run: uv run coverage run -m pytest
+      # Fails if coverage is below fail_under in pyproject.toml
+      - run: uv run coverage report
+      # The same table on the run's summary page, once per run
+      - if: matrix.python-version == '3.14'
+        run: uv run coverage report --format=markdown >> "$GITHUB_STEP_SUMMARY"
 
   lint:
     name: Lint

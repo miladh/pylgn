@@ -1,3 +1,5 @@
+from typing import Any
+
 import numpy as np
 import quantities as pq
 
@@ -6,9 +8,9 @@ from .typing import Result
 epsilon = 1e-12
 
 
-def find_nearst(array: np.ndarray, value: float):
-    idx = (np.abs(array - value)).argmin()
-    return array[idx]
+def find_nearest(array: np.ndarray, value: float) -> Any:
+    """Return the element of ``array`` closest to ``value``."""
+    return array[np.abs(array - value).argmin()]
 
 
 def heaviside(x: float | np.ndarray) -> np.ndarray:

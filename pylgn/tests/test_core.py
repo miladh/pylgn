@@ -195,7 +195,7 @@ def test_set_stimulus_explicit_compute_fft_is_still_checked():
 def test_set_stimulus_rejects_other_arguments():
     network = pylgn.Network()
     network.create_integrator(nt=2, nr=3, dt=1 * pq.ms, dr=0.1 * pq.deg)
-    with pytest.raises(TypeError, match="w, kx and ky .* or t, x and y"):
+    with pytest.raises(TypeError, match=r"w, kx and ky .* or t, x and y"):
         network.set_stimulus(lambda a, b: a)  # ty: ignore[invalid-argument-type]
 
 

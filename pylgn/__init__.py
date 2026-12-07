@@ -1,11 +1,36 @@
 from importlib import metadata as _metadata
 
-from pylgn.core import *
-
 from . import kernels as kernels
 from . import plot as plot
 from . import stimulus as stimulus
 from . import tools as tools
+from .core import (
+    Cortical,
+    DescriptiveNeuron,
+    Ganglion,
+    Integrator,
+    Network,
+    Neuron,
+    Relay,
+    Stimulus,
+    closure_params,
+)
+
+__all__ = [
+    "Cortical",
+    "DescriptiveNeuron",
+    "Ganglion",
+    "Integrator",
+    "Network",
+    "Neuron",
+    "Relay",
+    "Stimulus",
+    "closure_params",
+    "kernels",
+    "plot",
+    "stimulus",
+    "tools",
+]
 
 try:
     __version__ = _metadata.version("cinpla-pylgn")

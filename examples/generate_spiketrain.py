@@ -3,6 +3,7 @@ import quantities as pq
 import pylgn
 import pylgn.kernels.spatial as spl
 import pylgn.kernels.temporal as tpl
+import pylgn.tools as tls
 
 # create network
 network = pylgn.Network()
@@ -25,8 +26,6 @@ network.set_stimulus(stimulus)
 
 # compute
 network.compute_response(ganglion)
-
-import pylgn.tools as tls
 
 # apply static nonlinearity and scale rates
 rates = ganglion.response

@@ -73,6 +73,25 @@ skip_covered = true
 # CI fails below this. Raise it as tests are added.
 fail_under = 90
 
+[tool.ruff.lint]
+# Listed in full, so a Ruff update can't change what CI checks
+select = [
+    "E4", "E7", "E9", "F",  # Ruff's defaults: pycodestyle errors and Pyflakes
+    "B",    # flake8-bugbear: likely bugs
+    "I",    # isort: import order
+    "UP",   # pyupgrade: syntax for the supported Python versions
+    "SIM",  # flake8-simplify
+    "NPY",  # NumPy-specific rules
+    "PT",   # flake8-pytest-style
+    "T20",  # print statements
+    "RUF",  # Ruff's own rules
+]
+
+[tool.ruff.lint.per-file-ignores]
+# The spike trains use NumPy's global random state, so np.random.seed makes them
+# reproducible
+"pylgn/tools.py" = ["NPY002"]
+
 [tool.ty.rules]
 # A "# ty: ignore" must name the rule it silences, so it can't hide other errors
 blanket-ignore-comment = "error"

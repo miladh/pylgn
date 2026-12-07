@@ -87,7 +87,9 @@ def closure_params(closure: Callable[..., object]) -> dict[str, Any]:
         return attrs
 
     # A function that captures no variables has no __closure__
-    for cell_name, cell in zip(closure.__code__.co_freevars, closure.__closure__ or ()):
+    for cell_name, cell in zip(
+        closure.__code__.co_freevars, closure.__closure__ or (), strict=True
+    ):
         cell_contents = cell.cell_contents
         if not callable(cell_contents):
             if "params" not in attrs:

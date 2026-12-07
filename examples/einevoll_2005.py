@@ -36,7 +36,7 @@ for j, d in enumerate(patch_diameter):
         response[i, j] = ganglion.center_response[0]
 
 # visualize
-for d, R in zip(patch_diameter, response.T):
+for d, R in zip(patch_diameter, response.T, strict=True):
     plt.plot(spatial_angular_freqs, R, "-o", label=f"Diameter={d}")
 
 plt.xlabel("Wavenumber (1/deg)")

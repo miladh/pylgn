@@ -75,7 +75,7 @@ def create_biphasic(phase=42.5 * pq.ms, damping=0.38, delay=0 * pq.ms):
         sin_term = np.sin(np.pi / phase * delta_t)
 
         condition1 = delta_t < 0
-        condition2 = np.logical_and(0 <= delta_t, delta_t <= phase)
+        condition2 = np.logical_and(delta_t >= 0, delta_t <= phase)
         condition3 = np.logical_and(phase < delta_t, delta_t <= 2 * phase)
         condition4 = delta_t > 2 * phase
 

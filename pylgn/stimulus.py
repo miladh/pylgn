@@ -20,7 +20,7 @@ def _check_valid_spatial_freq(kx_vec, ky_vec, kx_g, ky_g):
     kx_g = kx_g if isinstance(kx_g, pq.Quantity) else kx_g * kx_vec.units
     ky_g = ky_g if isinstance(ky_g, pq.Quantity) else ky_g * ky_vec.units
 
-    for k, k_vec in zip([kx_g, ky_g], [kx_vec, ky_vec]):
+    for k, k_vec in zip([kx_g, ky_g], [kx_vec, ky_vec], strict=True):
         if not np.any(abs(k_vec - k) < epsilon) and not np.any(
             abs(k_vec + k) < epsilon
         ):

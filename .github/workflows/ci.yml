@@ -57,7 +57,8 @@ jobs:
       # Installs the oldest version of each dependency that pyproject.toml
       # allows, to check that those minimums still work
       - run: uv sync --resolution lowest-direct
-      - run: uv run --no-sync pytest
+      # matplotlib 3.8 uses pyparsing functions that newer pyparsing deprecates
+      - run: uv run --no-sync pytest -W "ignore::pyparsing.warnings.PyparsingDeprecationWarning"
 
   lint:
     name: Lint

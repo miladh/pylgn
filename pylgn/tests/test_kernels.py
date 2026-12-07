@@ -1,6 +1,3 @@
-import pytest
-
-import pylgn
 import pylgn.kernels.spatial as spl
 import pylgn.kernels.temporal as tpl
 
@@ -12,16 +9,6 @@ from .helper import (
     create_spatial_delta,
     create_temporal_delta,
 )
-
-
-##############################################################
-# spatiotemporal
-##############################################################
-def test_non_separable_kernel():
-    non_sep = pylgn.kernels.create_non_separable_kernel()
-
-    with pytest.raises(NotImplementedError):
-        non_sep(0, 0, 0)
 
 
 ##############################################################

@@ -8,6 +8,8 @@ from typing import Any, TypedDict, TypeGuard
 import numpy as np
 import quantities as pq
 
+from .kernels.spatial import create_dog_ft
+from .kernels.temporal import create_biphasic_ft
 from .typing import (
     Kernel,
     QuantityArray,
@@ -465,10 +467,7 @@ class Network:
             Relay object
         """
 
-        if (
-            len([neuron for neuron in self.neurons if type(neuron).__name__ == "Relay"])
-            != 0
-        ):
+        if len([neuron for neuron in self.neurons if isinstance(neuron, Relay)]) != 0:
             raise ValueError("network already has relay cell population")
 
         relay = Relay(background_response, annotations=annotations)
@@ -668,7 +667,7 @@ class Network:
         """
         Clears the neuron list.
         """
-        del self.neurons[:]
+        self.neurons.clear()
 
 
 ##############################################################
@@ -845,7 +844,7 @@ class DescriptiveNeuron(Neuron):
         annotations : dict, optional
             Dictionary with various annotations.
         """
-        Neuron.__init__(self, background_response, annotations)
+        super().__init__(background_response, annotations)
         if kernel is None:
             raise ValueError("A descriptive neuron needs a kernel")
         self.set_kernel(kernel)
@@ -879,7 +878,7 @@ class DescriptiveNeuron(Neuron):
         self.annotations["kernel"] = closure_params(self.kernel)
 
 
-class Ganglion(Neuron):
+class Ganglion(DescriptiveNeuron):
     def __init__(
         self,
         background_response: Scalar,
@@ -894,46 +893,17 @@ class Ganglion(Neuron):
         background_response : quantity scalar
             Background activity.
         kernel : function
-            Impulse-response function.
+            Impulse-response function. If None, a spatial difference of Gaussians
+            and a temporal biphasic function are used.
         annotations : dict, optional
             Dictionary with various annotations.
         """
-        from .kernels.spatial import create_dog_ft
-        from .kernels.temporal import create_biphasic_ft
-
-        Neuron.__init__(self, background_response, annotations)
-
         if kernel is None:
             kernel = (create_dog_ft(), create_biphasic_ft())
-        self.set_kernel(kernel)
+        super().__init__(background_response, kernel, annotations)
 
     def _check_if_connection_is_allowed(self, neuron: "Neuron") -> None:
         raise TypeError("Ganglion cells cannot receive connection")
-
-    def evaluate_irf_ft(self, w: Values, kx: Values, ky: Values) -> Result:
-        """
-        Evaluates the Fourier transform of
-        impulse-response function
-        """
-        return self.kernel(w, kx, ky)
-
-    def set_kernel(self, kernel: Kernel) -> None:
-        """
-        Set the impulse-response function.
-
-        Parameters
-        ----------
-        kernel : func or tuple
-             Fourier transformed kernel/
-             tuple of Fourier transformed spatial
-             and temporal kernel
-        """
-        if isinstance(kernel, tuple):
-            self.kernel = _unpack_kernel_tuple(kernel)
-        else:
-            self.kernel = kernel
-
-        self.annotations["kernel"] = closure_params(self.kernel)
 
 
 class Relay(Neuron):
@@ -953,7 +923,7 @@ class Relay(Neuron):
         annotations : dict, optional
             Dictionary with various annotations.
         """
-        Neuron.__init__(self, background_response, annotations)
+        super().__init__(background_response, annotations)
 
     def _check_if_connection_is_allowed(self, neuron: "Neuron") -> None:
         if not isinstance(neuron, (Ganglion, Cortical)):
@@ -1004,7 +974,7 @@ class Cortical(Neuron):
         annotations : dict, optional
             Dictionary with various annotations.
         """
-        Neuron.__init__(self, background_response, annotations)
+        super().__init__(background_response, annotations)
 
     def evaluate_irf_ft(self, w: Values, kx: Values, ky: Values) -> Result:
         """

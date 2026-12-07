@@ -76,25 +76,20 @@ To install a specific version use:
 
     conda install -c defaults -c conda-forge -c cinpla pylgn=0.91
 
-pyLGN can also be installed by cloning the Github repository:
+pyLGN can also be installed from GitHub with pip, which installs the [dependencies](#dependencies) too:
 
-    $ git clone https://github.com/miladh/pylgn
-    $ cd /path/to/pylgn
-    $ python setup.py install
-
-Note that [dependencies](#dependencies) must be installed independently. 
+    pip install git+https://github.com/miladh/pylgn
 
 ### Dependencies
 
 pyLGN has the following dependencies:
 
-- `python >=3.5`
+- `python >=3.12`
 - `matplotlib`
 - `numpy`
 - `scipy`
-- `setuptools`
 - `pillow`
-- `quantities 0.12.1`
+- `quantities`
 
 ### Citation
 If you use pyLGN in your work, please cite:

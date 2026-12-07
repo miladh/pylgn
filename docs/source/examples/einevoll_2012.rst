@@ -2,22 +2,27 @@
 
 Extended DoG model with cortical feedback
 =========================================
-In this example figure 6 in `Einevoll et al. (2012) <https://doi.org/10.1007/s11571-011-9183-8>`_ is reproduced, where the response of the extended difference-of-Gaussians (eDoG) model to flashing-spot is calculated. The resulting figure is shown below:
+
+This example reproduces figure 6 of
+`Einevoll et al. (2012) <https://doi.org/10.1007/s11571-011-9183-8>`_: the response of the
+extended difference-of-Gaussians (eDoG) model to a spot, as a function of spot diameter,
+with and without feedback from cortex.
 
 .. figure:: ../../images/einevoll_2012_a.png
    :scale: 80 %
    :align: center
 
-   Flashing-spot response as a function of spot diameter for different feedback weights.
+   Spot response as a function of spot diameter, for two feedback weights.
 
 .. literalinclude:: ../../../examples/einevoll_2012.py
     :language: python
 
-
-The response to patch-grating can be calculated using the same code with a small modification in stimulus: :code:`wavenumber=integrator.spatial_angular_freqs[4]` which corresponds to wavenumber ~2.0/deg.
+For the response to a patch grating instead of a spot, set
+``wavenumber=integrator.spatial_angular_freqs[4]``, about 2/deg, instead of 0:
 
 .. figure:: ../../images/einevoll_2012_b.png
    :scale: 80 %
    :align: center
 
-   Patch-grating response (wavenumber ~2.0/deg) as a function of spot diameter for different feedback weights.
+   Patch-grating response (wavenumber about 2/deg) as a function of patch diameter, for two
+   feedback weights.

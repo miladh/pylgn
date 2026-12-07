@@ -1,11 +1,15 @@
 .. _examples:
 
-
 Examples
 ========
 
-From papers
-'''''''''''
+Each example is a script in the
+`examples folder <https://github.com/miladh/pylgn/tree/main/examples>`_. Run them from that
+folder: the natural-image examples load their image from it.
+
+Figures from papers
+-------------------
+
 .. toctree::
     :maxdepth: 1
 
@@ -13,9 +17,9 @@ From papers
     examples/einevoll_2005
     examples/einevoll_2012
 
+Natural images
+--------------
 
-Natural scenes
-''''''''''''''
 .. toctree::
     :maxdepth: 1
 

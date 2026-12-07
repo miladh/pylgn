@@ -3,8 +3,8 @@
 Tools
 =====
 
-Turn firing rates into spike trains: apply a static nonlinearity, scale the rates,
-and draw spikes from a nonstationary Poisson process. :ref:`generate_spiketrain`
+Turn firing rates into spike trains: set negative rates to zero, scale the rates, and draw
+spikes from a Poisson process whose rate changes over time. :ref:`generate_spiketrain`
 shows them in use.
 
 .. automodule:: pylgn.tools

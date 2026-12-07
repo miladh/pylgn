@@ -1,110 +1,97 @@
 .. _quick:
 
-
-Getting Started
+Getting started
 ===============
 
-Install
--------
-
-Install pyLGN with pip (see :ref:`installation` for other ways)::
+This page builds a small network: ganglion cells, which see the stimulus, feed relay cells
+in the LGN. The stimulus is a drifting grating that covers the whole visual field.
+Install pyLGN first (see :ref:`installation`)::
 
     pip install cinpla-pylgn
 
-
-Minimal example
----------------
-This example shows a minimal network consisting of a ganglion cell population and a relay cell population.
-A space-time separable impulse-response function is assumed for the ganglion cell, with a spatial part modeled as a difference of Gaussian (DoG) function while the temporal part is a delta function.
-The connectivity kernel between ganglion cells and relay cells is also assumed to be space-time separable, with a spatial part modeled as a Gaussian function while the temporal part is a delta function.
-The stimulus is full-field grating.
-
-The complete code and a step-by-step explanation is given below:
+Here is the whole script. The sections below go through it step by step.
 
 .. code-block:: python
 
-          import matplotlib.pyplot as plt
-          import pylgn
-          import pylgn.kernels.spatial as spl
-          import pylgn.kernels.temporal as tpl
+    import matplotlib.pyplot as plt
 
-          # create network
-          network = pylgn.Network()
+    import pylgn
+    import pylgn.kernels.spatial as spl
+    import pylgn.kernels.temporal as tpl
 
-          # create integrator
-          integrator = network.create_integrator(nt=5, nr=7, dt=1, dr=0.1)
+    # create network
+    network = pylgn.Network()
 
-          # create neurons
-          ganglion = network.create_ganglion_cell()
-          relay = network.create_relay_cell()
+    # create integrator
+    integrator = network.create_integrator(nt=5, nr=7, dt=1, dr=0.1)
 
-          # create kernels
-          Krg_r = spl.create_gauss_ft()
-          Krg_t = tpl.create_delta_ft()
+    # create neurons
+    ganglion = network.create_ganglion_cell()
+    relay = network.create_relay_cell()
 
-          # connect neurons
-          network.connect(ganglion, relay, (Krg_r, Krg_t))
+    # connect neurons
+    spatial = spl.create_gauss_ft()
+    temporal = tpl.create_delta_ft()
+    network.connect(ganglion, relay, (spatial, temporal))
 
-          # create stimulus
-          k_g = integrator.spatial_angular_freqs[3]
-          w_g = -integrator.temporal_angular_freqs[1]
-          stimulus = pylgn.stimulus.create_fullfield_grating_ft(angular_freq=w_g,
-                                                                wavenumber=k_g,
-                                                                orient=0.0)
-          network.set_stimulus(stimulus)
+    # create stimulus
+    wavenumber = integrator.spatial_angular_freqs[3]
+    angular_freq = -integrator.temporal_angular_freqs[1]
+    stimulus = pylgn.stimulus.create_fullfield_grating_ft(
+        angular_freq=angular_freq, wavenumber=wavenumber
+    )
+    network.set_stimulus(stimulus)
 
-          # compute
-          network.compute_response(relay)
+    # compute
+    network.compute_response(relay)
 
-          # visualize
-          anim = pylgn.plot.animate_cube(relay.response, title="Relay cell response")
-          plt.show()
-
-
-Create network
-''''''''''''''
-First step is to import pyLGN, including the spatial and temporal kernels, and create a network:
-
-.. testcode::
+    # visualize
+    anim = pylgn.plot.animate_cube(relay.response, title="Relay cell response")
+    plt.show()
 
 
-          import pylgn
-          import pylgn.kernels.spatial as spl
-          import pylgn.kernels.temporal as tpl
+Create a network
+----------------
 
-          network = pylgn.Network()
-
-
-Create integrator
-'''''''''''''''''
-Next we create an integrator with :math:`2^{nt}` temporal and :math:`2^{nr}` spatial points. The temporal and spatial resolutions are :code:`dt=1` (ms) and :code:`dr=0.1` (deg), respectively. Note that if units are not given for the resolutions, "ms" and "deg" are used by default.
-
-
+A :class:`~pylgn.core.Network` holds the neurons, the integrator and the stimulus:
 
 .. testcode::
 
-          integrator = network.create_integrator(nt=5, nr=7, dt=1, dr=0.1)
+    import pylgn
+    import pylgn.kernels.spatial as spl
+    import pylgn.kernels.temporal as tpl
+
+    network = pylgn.Network()
+
+
+Create the integrator
+---------------------
+
+The :class:`~pylgn.core.Integrator` sets the grid on which responses are computed:
+:math:`2^{nt}` time steps of ``dt``, and :math:`2^{nr} \times 2^{nr}` positions ``dr`` apart.
+Plain numbers are taken as milliseconds for ``dt`` and degrees for ``dr``.
+
+.. testcode::
+
+    integrator = network.create_integrator(nt=5, nr=7, dt=1, dr=0.1)
 
 
 Create neurons
-''''''''''''''
-Cells can be added to the network using :code:`create_<name>_cell()` method:
+--------------
+
+Add a population of each cell type with the network's ``create_*_cell`` methods:
 
 .. testcode::
 
-          ganglion = network.create_ganglion_cell()
-          relay = network.create_relay_cell()
+    ganglion = network.create_ganglion_cell()
+    relay = network.create_relay_cell()
 
-.. note::
-    The impulse-response function of ganglion cells can be set in two ways:
+A ganglion cell's impulse-response function is, by default, a difference of Gaussians (DoG)
+in space and a biphasic function in time. To use another, pass ``kernel=`` to
+:meth:`~pylgn.core.Network.create_ganglion_cell`, or call
+:meth:`ganglion.set_kernel() <pylgn.core.DescriptiveNeuron.set_kernel>` later.
 
-    * It can either be given as an argument :code:`kernel` when the neuron object is created using :py:meth:`~pylgn.core.Network.create_ganglion_cell`. If no argument is given, a spatial DoG function and a temporal biphasic function is used.
-
-    * The second option is to use the :py:meth:`~pylgn.core.Ganglion.set_kernel` method after that the neuron object is created.
-
-
-
-The various neuron attributes are stored in a dictionary on the neuron objects:
+Each neuron records its parameters in ``annotations``:
 
 .. doctest::
 
@@ -117,60 +104,82 @@ The various neuron attributes are stored in a dictionary on the neuron objects:
 
 
 Connect neurons
-'''''''''''''''
-We use a separable kernel between the ganglion cells and relay cells.
-The :py:meth:`~pylgn.core.Network.connect` method has the following signature: :code:`connect(source, target, kernel, weight)`, where source and target are the source and target neurons, respectively, kernel is the connectivity kernel, and weight is the connection weight (default is 1).
-If a separable kernel is used a tuple consisting of the spatial and temporal part is given as kernel. The order of kernels in the tuple does not matter.
+---------------
+
+:meth:`~pylgn.core.Network.connect` takes the source, the target, a connectivity kernel and
+an optional weight, 1 by default. Here the kernel is a Gaussian in space and a delta
+function in time, given as a ``(spatial, temporal)`` tuple. The order doesn't matter.
 
 .. testcode::
 
-          Krg_r = spl.create_gauss_ft()
-          Krg_t = tpl.create_delta_ft()
+    spatial = spl.create_gauss_ft()
+    temporal = tpl.create_delta_ft()
+    network.connect(ganglion, relay, (spatial, temporal))
 
-          network.connect(ganglion, relay, (Krg_r, Krg_t))
+:func:`~pylgn.core.closure_params` shows a kernel's parameters:
 
-.. note::
-    The kernel parameters can be received using:
+.. doctest::
 
-    .. doctest::
-
-        >>> params = pylgn.closure_params(Krg_r)
-        >>> params["type"]
-        'create_gauss_ft'
-        >>> sorted(params["params"])
-        ['A', 'a', 'dx', 'dy']
+    >>> params = pylgn.closure_params(spatial)
+    >>> params["type"]
+    'create_gauss_ft'
+    >>> sorted(params["params"])
+    ['A', 'a', 'dx', 'dy']
 
 
-Create stimulus
-'''''''''''''''
-A full-field grating stimulus has several parameters including :code:`angular_freq`, :code:`wavenumber`, and :code:`orient`.
-If you want to use the analytical expression for the Fourier transform of the grating stimulus, you have to make sure that the chosen frequencies exist in the :code:`integrator.spatial_angular_freqs` and :code:`integrator.temporal_angular_freqs` determined by the number of points and resolutions.
-In this example we use frequencies from these arrays:
+Set the stimulus
+----------------
 
+Each stimulus comes in two forms: its Fourier transform, such as
+:func:`~pylgn.stimulus.create_fullfield_grating_ft`, or in time and space, such as
+:func:`~pylgn.stimulus.create_fullfield_grating`. The Fourier transform is exact and fast,
+but its frequencies must lie on the integrator's grid, so take them from
+``integrator.spatial_angular_freqs`` and ``integrator.temporal_angular_freqs``. Element 1 of
+``temporal_angular_freqs`` is the lowest nonzero frequency with a negative sign, hence the
+minus:
 
 .. testcode::
 
-          k_g = integrator.spatial_angular_freqs[3]
-          w_g = -integrator.temporal_angular_freqs[1]
-          stimulus = pylgn.stimulus.create_fullfield_grating_ft(angular_freq=w_g,
-                                                                wavenumber=k_g,
-                                                                orient=0.0)
-          network.set_stimulus(stimulus)
+    wavenumber = integrator.spatial_angular_freqs[3]
+    angular_freq = -integrator.temporal_angular_freqs[1]
+    stimulus = pylgn.stimulus.create_fullfield_grating_ft(
+        angular_freq=angular_freq, wavenumber=wavenumber
+    )
+    network.set_stimulus(stimulus)
 
-.. note::
-    If you wish to use frequencies that don't exist in the grid, numerical integration can be used. In that case, give the stimulus itself, a function of ``t``, ``x`` and ``y``, instead of its Fourier transform. :code:`network.set_stimulus(stimulus)` sees this from the argument names and computes the Fourier transform numerically.
+For other frequencies, use the stimulus in time and space.
+:meth:`~pylgn.core.Network.set_stimulus` tells the two forms apart by their argument names,
+and computes the Fourier transform numerically.
 
 
+Compute the response
+--------------------
 
-Compute response
-''''''''''''''''
-The lines below compute the response of the relay cells and animate their activity over time.
-Keep the animation in a variable until it has been shown:
+.. testcode::
+
+    network.compute_response(relay)
+
+The response has one value per time step and position:
+
+.. doctest::
+
+    >>> relay.response.shape
+    (32, 128, 128)
+
+Animate it with :func:`~pylgn.plot.animate_cube`. Keep the animation in a variable until it
+has been shown:
 
 .. code-block:: python
 
-          import matplotlib.pyplot as plt
+    import matplotlib.pyplot as plt
 
-          network.compute_response(relay)
-          anim = pylgn.plot.animate_cube(relay.response)
-          plt.show()
+    anim = pylgn.plot.animate_cube(relay.response, title="Relay cell response")
+    plt.show()
+
+
+Next steps
+----------
+
+* :ref:`examples` reproduce figures from papers and use natural images as stimuli.
+* :ref:`kernels` lists the built-in kernels and shows how to write your own.
+* :ref:`stimulus` lists the built-in stimuli.

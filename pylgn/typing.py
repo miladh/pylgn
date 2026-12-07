@@ -1,8 +1,11 @@
-"""Short names for the types in pyLGN's signatures.
+"""
+Types for annotating your own kernels and stimuli.
 
-Use them to annotate your own kernels and stimuli, for example::
+For example, a type checker can check that a kernel has the right signature::
 
     from pylgn.typing import SpatialKernelFT
+
+    def create_my_kernel() -> SpatialKernelFT: ...
 """
 
 from typing import Any, Protocol
@@ -22,10 +25,10 @@ __all__ = [
     "Values",
 ]
 
-#: A plain number, taken to be in the default unit, or a quantity with its own unit.
-#: Not type-checked: NumPy's types lose track of quantities (an element of
-#: ``np.linspace(0, 6, 5) * pq.deg`` looks like a plain array), so a strict type would
-#: reject ordinary code.
+#: A quantity, such as ``0.62 * pq.deg``. Functions that also take a plain number
+#: say which unit they assume. Not type-checked: NumPy's types lose track of
+#: quantities (an element of ``np.linspace(0, 6, 5) * pq.deg`` looks like a plain
+#: array), so a strict type would reject ordinary code.
 type Scalar = Any
 
 #: An array with units, such as ``np.array([1, 2]) * pq.Hz``. Not type-checked: NumPy's
@@ -45,38 +48,40 @@ type Result = np.ndarray | Any
 
 
 class SpatialKernelFT(Protocol):
-    """Fourier transform of a spatial kernel, called with angular wavenumbers kx and ky."""
+    """The Fourier transform of a spatial kernel: a function of the angular
+    wavenumbers ``kx`` and ``ky``."""
 
     def __call__(self, kx: Values, ky: Values) -> Result: ...
 
 
 class TemporalKernelFT(Protocol):
-    """Fourier transform of a temporal kernel, called with angular frequencies w."""
+    """The Fourier transform of a temporal kernel: a function of the angular
+    frequency ``w``."""
 
     def __call__(self, w: Values) -> Result: ...
 
 
 class StimulusFunction(Protocol):
-    """A stimulus, called with times t and positions x and y."""
+    """A stimulus: a function of the time ``t`` and the position ``x``, ``y``."""
 
     def __call__(self, t: Values, x: Values, y: Values) -> Result: ...
 
 
 class StimulusFT(Protocol):
-    """Fourier transform of a stimulus, called with angular frequencies w and
-    angular wavenumbers kx and ky."""
+    """The Fourier transform of a stimulus: a function of the angular frequency
+    ``w`` and the angular wavenumbers ``kx`` and ``ky``."""
 
     def __call__(self, w: Values, kx: Values, ky: Values) -> Result: ...
 
 
 class SpatiotemporalKernelFT(Protocol):
-    """Fourier transform of a spatiotemporal kernel, called with angular frequencies w
-    and angular wavenumbers kx and ky."""
+    """The Fourier transform of a spatiotemporal kernel: a function of the angular
+    frequency ``w`` and the angular wavenumbers ``kx`` and ``ky``."""
 
     def __call__(self, w: Values, kx: Values, ky: Values) -> Result: ...
 
 
-#: A kernel: a spatiotemporal kernel, or a spatial and a temporal kernel as a pair,
+#: A kernel: a spatiotemporal kernel, or a pair of a spatial and a temporal kernel,
 #: in either order
 type Kernel = (
     SpatiotemporalKernelFT

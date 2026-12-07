@@ -1,3 +1,13 @@
+"""
+Temporal kernels, as Fourier transforms of functions of time.
+
+Each function returns a kernel of the angular frequency ``w``. Pair it with a
+spatial kernel to make a neuron's impulse-response function or a connection
+kernel, such as ``(spatial.create_gauss_ft(), create_delta_ft())``.
+
+Give times as quantities in the integrator's time unit, such as ``pq.ms``.
+"""
+
 import numpy as np
 import quantities as pq
 
@@ -5,34 +15,24 @@ from ..typing import Scalar, TemporalKernelFT
 
 
 def create_delta_ft(delay: Scalar = 0 * pq.ms) -> TemporalKernelFT:
-    """
-    Create Fourier transform delta closure
+    r"""
+    Create a Dirac delta kernel: an instant response after a delay.
+
+    .. math:: f(t) = \delta(t - \mathrm{delay})
 
     Parameters
     ----------
-    delay : float/quantity scalar
-        Delay
+    delay : quantity scalar, optional
+        When the response happens.
 
     Returns
     -------
-    out : function
-        Evaluate function
+    :class:`~pylgn.typing.TemporalKernelFT`
+        The Fourier transform, a function of ``w``.
     """
 
     def evaluate(w):
-        """
-        Evaluates the Fourier transformed
-        delta function
-
-        Parameters
-        ----------
-        w : float/quantity scalar
-
-        Returns
-        -------
-        out : ndarray
-            Calculated values
-        """
+        """Evaluate the delta kernel's Fourier transform at ``w``."""
         return np.exp(1j * delay * w)
 
     return evaluate
@@ -41,37 +41,38 @@ def create_delta_ft(delay: Scalar = 0 * pq.ms) -> TemporalKernelFT:
 def create_biphasic_ft(
     phase: Scalar = 43 * pq.ms, damping: float = 0.38, delay: Scalar = 0 * pq.ms
 ) -> TemporalKernelFT:
-    """
-    Create Fourier transformed Biphasic closure
+    r"""
+    Create a biphasic kernel: a positive phase followed by a weaker negative one.
+
+    Each phase is half a period of a sine wave and lasts ``phase``. With
+    :math:`s = t - \mathrm{delay}`, :math:`\varphi` = ``phase`` and
+    :math:`\xi` = ``damping``:
+
+    .. math::
+
+        f(t) = \begin{cases}
+            \sin(\pi s / \varphi) & 0 \le s \le \varphi \\
+            \xi \sin(\pi s / \varphi) & \varphi < s \le 2 \varphi \\
+            0 & \text{otherwise}
+        \end{cases}
 
     Parameters
     ----------
-    phase : float/quantity scalar
-        Delay
-    damping : float
-        Damping factor
-    delay : float/quantity scalar
-        Delay
+    phase : quantity scalar, optional
+        How long each phase lasts.
+    damping : float, optional
+        The size of the negative phase relative to the positive one.
+    delay : quantity scalar, optional
+        When the positive phase starts.
 
     Returns
     -------
-    out : function
-        Evaluate function
+    :class:`~pylgn.typing.TemporalKernelFT`
+        The Fourier transform, a function of ``w``.
     """
 
     def evaluate(w):
-        """
-        Evaluates the Fourier transformed Biphasic function
-
-        Parameters
-        ----------
-        w : float/quantity scalar
-
-        Returns
-        -------
-        out : ndarray
-            Calculated values
-        """
+        """Evaluate the biphasic kernel's Fourier transform at ``w``."""
         factor = np.pi * phase / (np.pi**2 - phase**2 * w**2)
         exp_term = np.exp(1j * phase * w)
         term1 = 1.0 + (1.0 - damping) * exp_term
@@ -86,37 +87,27 @@ def create_biphasic_ft(
 
 
 def create_exp_decay_ft(tau: Scalar, delay: Scalar) -> TemporalKernelFT:
-    """
-    Create Fourier transformed
-    exponential decay closure
+    r"""
+    Create an exponential decay kernel that starts after a delay.
+
+    .. math:: f(t) = \frac{1}{\tau} e^{-(t - \mathrm{delay}) / \tau}
+        \quad \text{for } t \ge \mathrm{delay}, \text{ else } 0
 
     Parameters
     ----------
-    tau : float/quantity scalar
-        Time constant
-    delay : float/quantity scalar
-        Delay
+    tau : quantity scalar
+        The time constant.
+    delay : quantity scalar
+        When the decay starts.
 
     Returns
     -------
-    out : function
-        Evaluate function
+    :class:`~pylgn.typing.TemporalKernelFT`
+        The Fourier transform, a function of ``w``.
     """
 
     def evaluate(w):
-        """
-        Evaluates the Fourier transformed
-        exponential decay function
-
-        Parameters
-        ----------
-        w : float/quantity scalar
-
-        Returns
-        -------
-        out : ndarray
-            Calculated values
-        """
+        """Evaluate the exponential decay's Fourier transform at ``w``."""
         return np.exp(1j * w * delay) / (1 - 1j * w * tau)
 
     return evaluate

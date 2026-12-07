@@ -551,28 +551,32 @@ def create_natural_movie(filename: str) -> StimulusFunction:
         stim = np.zeros([Nt, Ny, Nx])
         with Image.open(filename) as im:
             duration = (im.info.get("duration") or 30) * pq.ms
-            t_map = (t.flatten().rescale("ms") / duration).astype(int)
-            t_map = t_map[1:] - t_map[:-1]
-            for i, ti in enumerate(t_map):
-                try:
-                    im.seek(im.tell() + ti)
-                except EOFError:
-                    break
-                frame = (
-                    im.convert("L")
-                    .transpose(Image.Transpose.FLIP_TOP_BOTTOM)
-                    .resize((Ny, Nx))
-                )
-                stim[i, :, :] = np.array(frame)
-                stim[i, :, :] = (
-                    2
-                    * (
-                        (stim[i, :, :] - stim[i, :, :].min())
-                        / (stim[i, :, :].max() - stim[i, :, :].min())
-                    )
-                    - 1
-                )
+            n_frames = getattr(im, "n_frames", 1)
+            # The frame on screen at each time step
+            shown = (t.flatten().rescale("ms") / duration).magnitude.astype(int)
+            frame = None
+            for i, index in enumerate(shown):
+                if index >= n_frames:
+                    break  # the movie has ended; the rest stays blank
+                if i == 0 or index != shown[i - 1]:
+                    im.seek(index)
+                    frame = _scaled_frame(im, Nx, Ny)
+                stim[i, :, :] = frame
 
         return stim
 
     return evaluate
+
+
+def _scaled_frame(image, Nx, Ny):
+    """The current frame in grayscale, resized and scaled to -1 to 1."""
+    from PIL import Image
+
+    frame = np.array(
+        image.convert("L").transpose(Image.Transpose.FLIP_TOP_BOTTOM).resize((Ny, Nx)),
+        dtype=float,
+    )
+    low, high = frame.min(), frame.max()
+    if high == low:
+        return np.zeros_like(frame)  # no contrast
+    return 2 * (frame - low) / (high - low) - 1

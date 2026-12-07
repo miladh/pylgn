@@ -51,7 +51,7 @@ def _unpack_kernel_tuple(
 ) -> SpatiotemporalKernelFT:
     """Combines a (spatial, temporal) kernel pair, in either order, into one kernel."""
     if not isinstance(kernel, tuple):
-        raise TypeError("kernel is not a tuple", type(kernel))
+        raise TypeError(f"kernel must be a tuple, not {type(kernel).__name__}")
 
     # Only a parameter named exactly "w" marks the temporal kernel; a spatial
     # kernel may have other parameters, such as width
@@ -957,7 +957,10 @@ class Relay(Neuron):
 
     def _check_if_connection_is_allowed(self, neuron: "Neuron") -> None:
         if not isinstance(neuron, (Ganglion, Cortical)):
-            raise TypeError("Unsupported connection to relay cell: ", type(neuron))
+            raise TypeError(
+                "A relay cell can only receive connections from ganglion or cortical "
+                f"cells, not {type(neuron).__name__}"
+            )
 
     def evaluate_irf_ft(self, w: Values, kx: Values, ky: Values) -> Result:
         """
@@ -1019,8 +1022,9 @@ class Cortical(Neuron):
 
     def _check_if_connection_is_allowed(self, neuron: "Neuron") -> None:
         if not isinstance(neuron, Relay):
-            raise TypeError("Unsupported connection to cortical cell: ", type(neuron))
-        if self.connections.get("Relay"):
-            raise ValueError(
-                "Cortical cell already has a thalamic connection: ", self.connections
+            raise TypeError(
+                "A cortical cell can only receive connections from relay cells, "
+                f"not {type(neuron).__name__}"
             )
+        if self.connections.get("Relay"):
+            raise ValueError("Cortical cell already has a thalamic connection")

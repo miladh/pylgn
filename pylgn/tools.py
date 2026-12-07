@@ -38,9 +38,11 @@ def scale_rates(
         scaled population activity
     """
     if target_population_rate < 0.0:
-        raise ValueError("target population rate should be positive")
+        raise ValueError(
+            f"target_population_rate must not be negative, not {target_population_rate}"
+        )
     if not rates.units == target_population_rate.units:
-        raise AttributeError(
+        raise ValueError(
             f"rates (unit: {rates.units}) and target rate (unit: {target_population_rate.units}) must have same unit"
         )
 

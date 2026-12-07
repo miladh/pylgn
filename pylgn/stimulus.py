@@ -13,7 +13,7 @@ def _check_valid_orient(orient):
         orient.rescale(pq.deg) if isinstance(orient, pq.Quantity) else orient * pq.deg
     )
     if orient < 0 * pq.deg or orient > 360 * pq.deg:
-        raise ValueError("Orientation must be in range [0, 360]", orient)
+        raise ValueError(f"orient must be in the range [0, 360] deg, not {orient}")
 
 
 def _check_valid_spatial_freq(kx_vec, ky_vec, kx_g, ky_g):
@@ -43,11 +43,13 @@ def _convert_to_cartesian(angular_freq, wavenumber, orient):
 
     if angular_freq < 0:
         warnings.warn(
-            "Warning: angular freq sign is ignored. Use orientation to specify desired direction."
+            "The sign of angular_freq is ignored. Use orient to set the direction.",
+            stacklevel=3,
         )
     if wavenumber < 0:
         warnings.warn(
-            "Warning: wavenumber sign is ignored. Use orientation to specify desired direction."
+            "The sign of wavenumber is ignored. Use orient to set the direction.",
+            stacklevel=3,
         )
 
     orient = (
@@ -402,10 +404,10 @@ def create_flashing_spot(
 
     """
     if delay < 0:
-        raise ValueError(f"delay must be a positive number: {delay}")
+        raise ValueError(f"delay must not be negative, not {delay}")
 
     if duration < 0:
-        raise ValueError(f"duration must be a positive number: {duration}")
+        raise ValueError(f"duration must not be negative, not {duration}")
 
     patch_diameter = (
         patch_diameter
@@ -471,10 +473,10 @@ def create_flashing_spot_ft(
 
     """
     if delay < 0:
-        raise ValueError(f"delay must be a positive number: {delay}")
+        raise ValueError(f"delay must not be negative, not {delay}")
 
     if duration < 0:
-        raise ValueError(f"duration must be a positive number: {duration}")
+        raise ValueError(f"duration must not be negative, not {duration}")
 
     delay = delay if isinstance(delay, pq.Quantity) else delay * pq.ms
     duration = duration if isinstance(duration, pq.Quantity) else duration * pq.ms
@@ -542,10 +544,10 @@ def create_natural_image(
         filenames = [filenames]
 
     if delay < 0:
-        raise ValueError(f"delay must be a positive number: {delay}")
+        raise ValueError(f"delay must not be negative, not {delay}")
 
     if duration < 0:
-        raise ValueError(f"duration must be a positive number: {duration}")
+        raise ValueError(f"duration must not be negative, not {duration}")
 
     delay = delay if isinstance(delay, pq.Quantity) else delay * pq.ms
     duration = duration if isinstance(duration, pq.Quantity) else duration * pq.ms
@@ -604,7 +606,7 @@ def create_natural_movie(filename: str) -> StimulusFunction:
         Evaluate function
     """
     if not filename.endswith(".gif"):
-        raise NameError("unsupported format. use '.gif'", filename)
+        raise ValueError(f"The movie must be a .gif file, not {filename}")
 
     def evaluate(t, x, y):
         """

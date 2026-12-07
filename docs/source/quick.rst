@@ -56,7 +56,7 @@ The complete code and a step-by-step explanation is given below:
           # compute
           network.compute_response(relay)
 
-          # visulize
+          # visualize
           pylgn.plot.animate_cube(relay.response, title="Relay cell response")
 
 

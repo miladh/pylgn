@@ -26,7 +26,7 @@ network.set_stimulus(stimulus, compute_fft=True)
 # compute
 network.compute_response(ganglion)
 
-# visulize
+# visualize
 pylgn.plot.animate_cube(
     ganglion.response, title="Ganglion cell responses", dt=integrator.dt.rescale("ms")
 )

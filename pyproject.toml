@@ -36,7 +36,7 @@ dependencies = [
 [dependency-groups]
 dev = [
     "coverage>=7.18.0",
-    "pytest>=8",
+    "pytest>=9",
     "ruff>=0.17.6",
     "ty>=1.2.0",
 ]
@@ -77,6 +77,10 @@ fail_under = 78
 # A "# ty: ignore" must name the rule it silences, so it can't hide other errors
 blanket-ignore-comment = "error"
 
-[tool.pytest.ini_options]
-# The marks are registered in pylgn/tests/conftest.py, which ships with the tests
-addopts = ["--strict-markers"]
+[tool.pytest]
+# Unknown marks and config keys, duplicate parametrize ids, and xfail tests that
+# pass are errors. The marks are registered in pylgn/tests/conftest.py, which
+# ships with the tests.
+strict = true
+# Any warning fails the test it comes from
+filterwarnings = ["error"]

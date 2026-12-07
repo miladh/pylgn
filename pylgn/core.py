@@ -321,6 +321,13 @@ class Network:
     """
     Network class
 
+    Parameters
+    ----------
+    memory_efficient : bool, optional
+        Free each Fourier transform once it has been used. This includes the
+        stimulus's, so call :meth:`set_stimulus` again before computing the
+        response of another neuron.
+
     Attributes
     ----------
     neurons : list
@@ -332,12 +339,23 @@ class Network:
     """
 
     def __init__(self, memory_efficient: bool = False) -> None:
-        """
-        Network constructor
-        """
         self.neurons: list[Neuron] = []
         self.stimulus: Stimulus | None = None
         self.memory_efficient = memory_efficient
+        self._integrator: Integrator | None = None
+
+    @property
+    def integrator(self) -> Integrator:
+        """The integrator, set by :meth:`create_integrator`."""
+        if self._integrator is None:
+            raise ValueError(
+                "Integrator is not set. Use network.create_integrator(nt, nr, dt, dr)."
+            )
+        return self._integrator
+
+    @integrator.setter
+    def integrator(self, integrator: Integrator) -> None:
+        self._integrator = integrator
 
     def create_integrator(self, nt: int, nr: int, dt: Scalar, dr: Scalar) -> Integrator:
         """
@@ -1002,7 +1020,7 @@ class Cortical(Neuron):
     def _check_if_connection_is_allowed(self, neuron: "Neuron") -> None:
         if not isinstance(neuron, Relay):
             raise TypeError("Unsupported connection to cortical cell: ", type(neuron))
-        if type(neuron).__name__ in self.connections:
+        if self.connections.get("Relay"):
             raise ValueError(
                 "Cortical cell already has a thalamic connection: ", self.connections
             )

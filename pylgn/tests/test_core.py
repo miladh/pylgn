@@ -210,3 +210,24 @@ def test_set_stimulus_rejects_other_arguments():
     network.create_integrator(nt=2, nr=3, dt=1 * pq.ms, dr=0.1 * pq.deg)
     with pytest.raises(TypeError, match="w, kx and ky .* or t, x and y"):
         network.set_stimulus(lambda a, b: a)  # ty: ignore[invalid-argument-type]
+
+
+def test_cortical_cell_connects_after_being_evaluated():
+    network = pylgn.Network()
+    network.create_integrator(nt=1, nr=1, dt=1 * pq.ms, dr=1 * pq.deg)
+    relay = network.create_relay_cell()
+    cortical = network.create_cortical_cell()
+    kernel = (spl.create_delta_ft(), tpl.create_delta_ft())
+
+    cortical.evaluate_irf_ft(0, 0, 0)
+    network.connect(relay, cortical, kernel)
+
+    with pytest.raises(ValueError, match="already has a thalamic connection"):
+        network.connect(relay, cortical, kernel)
+
+
+def test_stimulus_needs_an_integrator():
+    network = pylgn.Network()
+
+    with pytest.raises(ValueError, match="create_integrator"):
+        network.set_stimulus(pylgn.stimulus.create_fullfield_grating_ft())

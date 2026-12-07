@@ -1,6 +1,6 @@
-import quantities as pq
-import numpy as np
 import matplotlib.pyplot as plt
+import numpy as np
+import quantities as pq
 
 import pylgn
 import pylgn.kernels as kernel
@@ -50,8 +50,8 @@ for j, w_c in enumerate(fb_weights):
     network.clear()
 
 # visualize
-plt.plot(patch_diameter, response[:, 0], '-o', label="FB weight={}".format(fb_weights[0]))
-plt.plot(patch_diameter, response[:, 1], '-o', label="FB weight={}".format(fb_weights[1]))
+plt.plot(patch_diameter, response[:, 0], '-o', label=f"FB weight={fb_weights[0]}")
+plt.plot(patch_diameter, response[:, 1], '-o', label=f"FB weight={fb_weights[1]}")
 plt.xlabel("Diameter (deg)")
 plt.ylabel("Response (1/s)")
 plt.legend()

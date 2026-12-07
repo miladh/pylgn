@@ -1,6 +1,6 @@
-import quantities as pq
-import numpy as np
 import matplotlib.pyplot as plt
+import numpy as np
+import quantities as pq
 
 import pylgn
 import pylgn.kernels as kernel
@@ -35,7 +35,7 @@ for j, d in enumerate(patch_diameter):
 
 # visualize
 for d, R in zip(patch_diameter, response.T):
-    plt.plot(spatial_angular_freqs, R, '-o', label="Diameter={}".format(d))
+    plt.plot(spatial_angular_freqs, R, '-o', label=f"Diameter={d}")
 
 plt.xlabel("Wavenumber (1/deg)")
 plt.ylabel("Response")

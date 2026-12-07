@@ -1,11 +1,11 @@
 import importlib.metadata
 
 from pylgn.core import *
-from . import kernels as kernels
-from . import stimulus as stimulus
-from . import plot as plot
-from . import tools as tools
 
+from . import kernels as kernels
+from . import plot as plot
+from . import stimulus as stimulus
+from . import tools as tools
 
 try:
     __version__ = importlib.metadata.version("pylgn")

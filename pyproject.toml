@@ -23,6 +23,7 @@ dependencies = [
 dev = [
     "ipython",
     "pytest",
+    "ruff>=0.17.6",
 ]
 docs = [
     "sphinx",

@@ -1,10 +1,14 @@
-import quantities as pq
 import numpy as np
 import pytest
+import quantities as pq
 
 import pylgn
-from pylgn.stimulus import (_check_valid_orient, _convert_to_cartesian,
-                            _check_valid_spatial_freq, _check_valid_temporal_freq)
+from pylgn.stimulus import (
+    _check_valid_orient,
+    _check_valid_spatial_freq,
+    _check_valid_temporal_freq,
+    _convert_to_cartesian,
+)
 
 
 def test_check_valid_spatial_freq():

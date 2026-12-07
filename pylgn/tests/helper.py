@@ -1,6 +1,7 @@
 import numpy as np
 import quantities as pq
-from pylgn.helper import kronecker_delta, heaviside
+
+from pylgn.helper import heaviside, kronecker_delta
 
 
 def create_temporal_delta(peak, delay=0*pq.ms):

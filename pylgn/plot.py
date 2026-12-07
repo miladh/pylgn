@@ -1,9 +1,6 @@
-import quantities as pq
-import pylgn
-import numpy as np
 import matplotlib.pyplot as plt
-import matplotlib.colors as colors
-import matplotlib.animation as animation
+import numpy as np
+from matplotlib import animation, colors
 
 
 class MidpointNormalize(colors.Normalize):
@@ -98,8 +95,7 @@ def animate_cube(cube, title=None, dt=None,
     def animate(j):
         im.set_data(cube[j, :, :])
         ttl.set_text("Frame = " + str(j)) if dt is None \
-            else ttl.set_text("Time = {} {}".format(round(j*dt.magnitude, 2),
-                                                    dt.dimensionality))
+            else ttl.set_text(f"Time = {round(j*dt.magnitude, 2)} {dt.dimensionality}")
         return im, ttl
 
     ttl = plt.suptitle("")
@@ -180,8 +176,7 @@ def animate_spike_activity(data, times, positions, title=None,
 
     def animate(j):
         scat.set_sizes(cube[j, :, :].flatten())
-        ttl.set_text("Time = {} {}".format(round(j*dt.magnitude, 2),
-                                           dt.dimensionality))
+        ttl.set_text(f"Time = {round(j*dt.magnitude, 2)} {dt.dimensionality}")
         return scat, ttl
 
     ttl = plt.suptitle("")

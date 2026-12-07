@@ -36,7 +36,7 @@ def scale_rates(rates, target_population_rate=60.*pq.Hz):
     if target_population_rate < 0.0:
         raise ValueError("target population rate should be positive")
     if not rates.units == target_population_rate.units:
-        raise AttributeError("rates (unit: {}) and target rate (unit: {}) must have same unit".format(rates.units, target_population_rate.units))
+        raise AttributeError(f"rates (unit: {rates.units}) and target rate (unit: {target_population_rate.units}) must have same unit")
 
     rates *= target_population_rate / np.mean(rates)
     return rates

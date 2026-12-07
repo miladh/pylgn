@@ -1,5 +1,6 @@
-from pylgn.helper import*
 import quantities as pq
+
+from pylgn.helper import *
 
 
 def test_heaviside():

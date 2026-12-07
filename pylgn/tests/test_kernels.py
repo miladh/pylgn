@@ -1,10 +1,17 @@
-import numpy as np
 import pytest
+
 import pylgn
 import pylgn.kernels.spatial as spl
 import pylgn.kernels.temporal as tpl
-from .helper import (create_dog, create_gauss, create_spatial_delta,
-                     create_temporal_delta, create_exp_decay, create_biphasic)
+
+from .helper import (
+    create_biphasic,
+    create_dog,
+    create_exp_decay,
+    create_gauss,
+    create_spatial_delta,
+    create_temporal_delta,
+)
 
 
 ##############################################################

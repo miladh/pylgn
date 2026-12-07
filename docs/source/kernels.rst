@@ -16,7 +16,7 @@ An example is shown below:
 
        def create_my_kernel():
            def evaluate(w, kx, ky):
-               # implementation
+               ...  # compute the kernel at w, kx and ky
            return evaluate
 
 A type checker can check your kernel against what pyLGN expects if you annotate the

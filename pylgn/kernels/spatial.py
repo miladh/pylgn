@@ -1,8 +1,12 @@
 import numpy as np
 import quantities as pq
 
+from .._typing import Scalar, SpatialKernelFT
 
-def create_delta_ft(shift_x=0 * pq.deg, shift_y=0 * pq.deg):
+
+def create_delta_ft(
+    shift_x: Scalar = 0 * pq.deg, shift_y: Scalar = 0 * pq.deg
+) -> SpatialKernelFT:
     """
     Create delta_ft closure
 
@@ -38,7 +42,12 @@ def create_delta_ft(shift_x=0 * pq.deg, shift_y=0 * pq.deg):
     return evaluate
 
 
-def create_gauss_ft(A=1, a=0.62 * pq.deg, dx=0.0 * pq.deg, dy=0.0 * pq.deg):
+def create_gauss_ft(
+    A: float = 1,
+    a: Scalar = 0.62 * pq.deg,
+    dx: Scalar = 0.0 * pq.deg,
+    dy: Scalar = 0.0 * pq.deg,
+) -> SpatialKernelFT:
     """
     Create Fourier transformed
     Gaussian function closure.
@@ -81,8 +90,13 @@ def create_gauss_ft(A=1, a=0.62 * pq.deg, dx=0.0 * pq.deg, dy=0.0 * pq.deg):
 
 
 def create_dog_ft(
-    A=1, a=0.62 * pq.deg, B=0.85, b=1.26 * pq.deg, dx=0.0 * pq.deg, dy=0.0 * pq.deg
-):
+    A: float = 1,
+    a: Scalar = 0.62 * pq.deg,
+    B: float = 0.85,
+    b: Scalar = 1.26 * pq.deg,
+    dx: Scalar = 0.0 * pq.deg,
+    dy: Scalar = 0.0 * pq.deg,
+) -> SpatialKernelFT:
     """
     Create Fourier transformed
     difference of Gaussian function closure

@@ -1,8 +1,10 @@
 import numpy as np
 import quantities as pq
 
+from .._typing import Scalar, TemporalKernelFT
 
-def create_delta_ft(delay=0 * pq.ms):
+
+def create_delta_ft(delay: Scalar = 0 * pq.ms) -> TemporalKernelFT:
     """
     Create Fourier transform delta closure
 
@@ -36,7 +38,9 @@ def create_delta_ft(delay=0 * pq.ms):
     return evaluate
 
 
-def create_biphasic_ft(phase=43 * pq.ms, damping=0.38, delay=0 * pq.ms):
+def create_biphasic_ft(
+    phase: Scalar = 43 * pq.ms, damping: float = 0.38, delay: Scalar = 0 * pq.ms
+) -> TemporalKernelFT:
     """
     Create Fourier transformed Biphasic closure
 
@@ -81,7 +85,7 @@ def create_biphasic_ft(phase=43 * pq.ms, damping=0.38, delay=0 * pq.ms):
     return evaluate
 
 
-def create_exp_decay_ft(tau, delay):
+def create_exp_decay_ft(tau: Scalar, delay: Scalar) -> TemporalKernelFT:
     """
     Create Fourier transformed
     exponential decay closure

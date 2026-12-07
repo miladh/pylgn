@@ -42,3 +42,24 @@ jobs:
       # -W: any Sphinx warning fails the build
       - run: uv run --locked --group docs sphinx-build -W --keep-going -b html docs/source docs/build/html
       - run: uv run --locked --group docs sphinx-build -W --keep-going -b doctest docs/source docs/build/doctest
+
+  examples:
+    name: Examples
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+        with:
+          cache-suffix: examples
+      - run: uv sync --locked
+      # Run from examples/, where the image they load lives. Agg draws
+      # without a display; any failing example fails the job.
+      - run: |
+          for example in *.py; do
+            echo "::group::$example"
+            uv run python "$example"
+            echo "::endgroup::"
+          done
+        working-directory: examples
+        env:
+          MPLBACKEND: Agg

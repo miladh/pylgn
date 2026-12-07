@@ -105,3 +105,17 @@ def test_core():
 
     # clear network
     network.clear()
+
+
+def test_compute_response_without_stimulus():
+    network = pylgn.Network()
+    network.create_integrator(nt=1, nr=2, dt=1 * pq.ms, dr=1 * pq.deg)
+    ganglion = network.create_ganglion_cell()
+    with pytest.raises(ValueError, match="Stimulus is not set"):
+        network.compute_response(ganglion)
+
+
+def test_center_response_before_compute():
+    ganglion = pylgn.Network().create_ganglion_cell()
+    with pytest.raises(ValueError, match="Response is not computed"):
+        _ = ganglion.center_response

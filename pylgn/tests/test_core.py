@@ -181,3 +181,32 @@ def test_spatial_kernel_with_w_in_a_parameter_name():
     expected = _response_with((spl.create_gauss_ft(a=0.5 * pq.deg), delta))
     assert np.allclose(_response_with((gauss, delta)), expected)
     assert np.allclose(_response_with((delta, gauss)), expected)
+
+
+def _stimulus_ft_with(compute_fft=None):
+    network = pylgn.Network()
+    network.create_integrator(nt=2, nr=3, dt=1 * pq.ms, dr=0.1 * pq.deg)
+    stimulus = pylgn.stimulus.create_fullfield_grating(contrast=0.5)
+    if compute_fft is None:
+        network.set_stimulus(stimulus)
+    else:
+        network.set_stimulus(stimulus, compute_fft=compute_fft)
+    assert network.stimulus is not None
+    return network.stimulus.ft
+
+
+def test_set_stimulus_infers_compute_fft():
+    # A stimulus of t, x and y needs no compute_fft=True
+    assert np.allclose(_stimulus_ft_with(), _stimulus_ft_with(compute_fft=True))
+
+
+def test_set_stimulus_explicit_compute_fft_is_still_checked():
+    with pytest.raises(TypeError, match="w, kx, and ky"):
+        _stimulus_ft_with(compute_fft=False)
+
+
+def test_set_stimulus_rejects_other_arguments():
+    network = pylgn.Network()
+    network.create_integrator(nt=2, nr=3, dt=1 * pq.ms, dr=0.1 * pq.deg)
+    with pytest.raises(TypeError, match="w, kx and ky .* or t, x and y"):
+        network.set_stimulus(lambda a, b: a)  # ty: ignore[invalid-argument-type]

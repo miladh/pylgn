@@ -485,24 +485,37 @@ class Network:
         return cortical
 
     def set_stimulus(
-        self, closure: StimulusFunction | StimulusFT, compute_fft: bool = False
+        self,
+        closure: StimulusFunction | StimulusFT,
+        compute_fft: bool | None = None,
     ) -> None:
         """
-        Sets stimulus.
+        Sets the stimulus.
 
         Parameters
         ----------
-        closure : callable (closure)
-            stimulus function. If compute_fft is False the
-            stimulus function should be the Fourier transform
-            of the stimulus.
-        compute_fft : bool
-            If True numerical integration is used to calculate
-            the Fourier transform of the stimulus.
+        closure : callable
+            The stimulus: either its Fourier transform, a function of ``w``, ``kx``
+            and ``ky``, or the stimulus itself, a function of ``t``, ``x`` and ``y``.
+        compute_fft : bool, optional
+            Whether to compute the Fourier transform of the stimulus numerically.
+            By default, this follows from the argument names of ``closure``: True
+            for ``t``, ``x`` and ``y``, False for ``w``, ``kx`` and ``ky``.
 
         """
         self.stimulus = Stimulus(closure)
         closure_args = getfullargspec(closure).args
+
+        if compute_fft is None:
+            if _is_stimulus_ft(closure):
+                compute_fft = False
+            elif _is_stimulus_function(closure):
+                compute_fft = True
+            else:
+                raise TypeError(
+                    "The stimulus should take w, kx and ky (its Fourier transform) "
+                    f"or t, x and y, not {closure_args}"
+                )
 
         if not compute_fft:
             if not _is_stimulus_ft(closure):

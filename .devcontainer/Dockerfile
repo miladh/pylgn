@@ -1,4 +1,4 @@
-FROM mcr.microsoft.com/devcontainers/python:3.12
+FROM mcr.microsoft.com/devcontainers/python:3.14
 
 # uv builds the project environment (.venv) from pyproject.toml and uv.lock
 RUN pip install --no-cache-dir uv==0.13.13

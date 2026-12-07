@@ -97,6 +97,10 @@ The repo has a [devcontainer](.devcontainer) with everything set up. Without it,
     uv sync        # create .venv with pylgn and the dev tools
     uv run pytest  # run the tests
 
+To build the docs into `docs/build/html`:
+
+    uv run --group docs sphinx-build docs/source docs/build/html
+
 ### Citation
 If you use pyLGN in your work, please cite:
 

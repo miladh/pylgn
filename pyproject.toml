@@ -24,6 +24,10 @@ dev = [
     "ipython",
     "pytest",
 ]
+docs = [
+    "sphinx",
+    "sphinx-rtd-theme",
+]
 
 [project.urls]
 Documentation = "https://pylgn.readthedocs.io"

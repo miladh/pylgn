@@ -1,20 +1,10 @@
-import sys
 import numpy as np
-import abc
-from abc import abstractmethod
+from abc import ABC, abstractmethod
 from collections import defaultdict
 import quantities as pq
 
-if sys.version_info >= (3, 4):
-    ABC = abc.ABC
-else:
-    ABC = abc.ABCMeta('ABC', (), {})
-
 def _unpack_kernel_tuple(kernel):
-    if sys.version_info >= (3, 4):
-        from inspect import signature
-    else:
-        from funcsigs import signature
+    from inspect import signature
 
     if not isinstance(kernel, tuple):
         raise TypeError("kernel is not a tuple", type(kernel))
@@ -44,11 +34,6 @@ def closure_params(closure):
         Dictionary
 
     """
-    if sys.version_info >= (3, 4):
-        pass
-    else:        
-        from qualname import qualname
-
     attrs = {}
 
     for cell_name, cell in zip(closure.__code__.co_freevars,
@@ -58,17 +43,10 @@ def closure_params(closure):
             if "params" not in attrs:
                 attrs["params"] = {}
             attrs["params"][cell_name] = cell_contents
-            if sys.version_info >= (3, 4):
-                attrs["type"] = closure.__qualname__.split(".")[0]
-            else:
-                attrs["type"] = qualname(closure).split(".")[0]
+            attrs["type"] = closure.__qualname__.split(".")[0]
         else:
             attrs[cell_name] = closure_params(cell_contents)
-            if sys.version_info >= (3, 4):
-                attrs[cell_name]["type"] = cell_contents.__qualname__.split("."
-                                                                            )[0]
-            else:
-                attrs[cell_name]["type"] = qualname(cell_contents).split(".")[0]
+            attrs[cell_name]["type"] = cell_contents.__qualname__.split(".")[0]
                 
     return attrs
 

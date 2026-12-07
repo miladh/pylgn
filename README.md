@@ -102,9 +102,12 @@ To build the docs into `docs/build/html`:
 
     uv run --group docs sphinx-build docs/source docs/build/html
 
-To release, raise `version` in `pyproject.toml` in a PR. When it is merged into `dev`, the
-[release workflow](.github/workflows/release.yml) tags the commit, creates a GitHub Release
-and publishes to PyPI.
+To release, raise `version` in `pyproject.toml` in a PR. Versions follow
+[Semantic Versioning](https://semver.org): raise the patch number (0.93.**1**) for bug fixes,
+the minor number (0.**94**.0) for new features, and the major number (**2**.0.0) for changes
+that break existing code. When the PR is merged into `dev`, the
+[release workflow](https://github.com/miladh/pylgn/blob/dev/.github/workflows/release.yml)
+tags the commit, creates a GitHub Release and publishes to PyPI.
 
 ### Citation
 If you use pyLGN in your work, please cite:

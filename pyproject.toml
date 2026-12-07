@@ -87,11 +87,6 @@ select = [
     "RUF",  # Ruff's own rules
 ]
 
-[tool.ruff.lint.per-file-ignores]
-# The spike trains use NumPy's global random state, so np.random.seed makes them
-# reproducible
-"pylgn/tools.py" = ["NPY002"]
-
 [tool.ty.rules]
 # A "# ty: ignore" must name the rule it silences, so it can't hide other errors
 blanket-ignore-comment = "error"

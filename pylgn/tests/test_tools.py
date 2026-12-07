@@ -75,3 +75,30 @@ def test_generate_spike_train_gives_one_train_per_neuron():
     assert spike_trains[0, 0].units == pq.ms
     assert len(spike_trains[0, 0]) > 0
     assert all(len(train) == 0 for train in spike_trains.flatten()[1:])
+
+
+@pytest.mark.parametrize(
+    "make_rng", [lambda: 7, lambda: np.random.default_rng(7)], ids=["seed", "generator"]
+)
+def test_spike_trains_repeat_with_the_same_rng(make_rng):
+    times = np.arange(100) * pq.ms
+    rates = np.full((100, 2, 2), 100.0) * pq.Hz
+
+    first = generate_spike_train(rates, times, rng=make_rng())
+    second = generate_spike_train(rates, times, rng=make_rng())
+
+    for a, b in zip(first.flatten(), second.flatten(), strict=True):
+        assert (a == b).all()
+
+
+def test_spike_trains_follow_numpys_global_seed_by_default():
+    times = np.arange(100) * pq.ms
+    rate = np.full(100, 100.0) * pq.Hz
+
+    # The legacy global seed is what this test is about
+    np.random.seed(3)  # noqa: NPY002
+    first = nonstationary_poisson(times, rate)
+    np.random.seed(3)  # noqa: NPY002
+    second = nonstationary_poisson(times, rate)
+
+    assert (first == second).all()

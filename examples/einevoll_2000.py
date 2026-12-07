@@ -13,21 +13,25 @@ R_r = np.zeros(len(patch_diameter)) / pq.s
 network = pylgn.Network()
 
 # create integrator
-integrator = network.create_integrator(nt=1, nr=8, dt=1*pq.ms, dr=0.1*pq.deg)
+integrator = network.create_integrator(nt=1, nr=8, dt=1 * pq.ms, dr=0.1 * pq.deg)
 
 # create neurons
-ganglion = network.create_ganglion_cell(background_response=36.8/pq.s)
-relay = network.create_relay_cell(background_response=9.1/pq.s)
+ganglion = network.create_ganglion_cell(background_response=36.8 / pq.s)
+relay = network.create_relay_cell(background_response=9.1 / pq.s)
 
 # create kernels
-Wg_r = kernel.spatial.create_dog_ft(A=-1, a=0.62*pq.deg, B=-0.85, b=1.26*pq.deg)
-Krig_r = kernel.spatial.create_gauss_ft(A=1, a=0.88*pq.deg)
+Wg_r = kernel.spatial.create_dog_ft(A=-1, a=0.62 * pq.deg, B=-0.85, b=1.26 * pq.deg)
+Krig_r = kernel.spatial.create_gauss_ft(A=1, a=0.88 * pq.deg)
 Krg_r = kernel.spatial.create_delta_ft()
 
 # connect neurons
 ganglion.set_kernel((Wg_r, kernel.temporal.create_delta_ft()))
-network.connect(ganglion, relay, (Krg_r, kernel.temporal.create_delta_ft()), weight=0.81)
-network.connect(ganglion, relay, (Krig_r, kernel.temporal.create_delta_ft()), weight=-0.56)
+network.connect(
+    ganglion, relay, (Krg_r, kernel.temporal.create_delta_ft()), weight=0.81
+)
+network.connect(
+    ganglion, relay, (Krig_r, kernel.temporal.create_delta_ft()), weight=-0.56
+)
 
 for i, d in enumerate(patch_diameter):
     # create stimulus
@@ -42,8 +46,8 @@ for i, d in enumerate(patch_diameter):
     R_r[i] = relay.center_response[0]
 
 # visualize
-plt.plot(patch_diameter, R_g, '-o', label="Ganglion")
-plt.plot(patch_diameter, R_r, '-o', label="Relay")
+plt.plot(patch_diameter, R_g, "-o", label="Ganglion")
+plt.plot(patch_diameter, R_r, "-o", label="Relay")
 plt.xlabel("Spot diameter (deg)")
 plt.ylabel("Response (spikes/s)")
 plt.legend()

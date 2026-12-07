@@ -29,7 +29,7 @@ import quantities as pq
 network = pylgn.Network()
 
 # create integrator
-integrator = network.create_integrator(nt=8, nr=9, dt=1*pq.ms, dr=0.1*pq.deg)
+integrator = network.create_integrator(nt=8, nr=9, dt=1 * pq.ms, dr=0.1 * pq.deg)
 
 # create kernels
 Wg_r = kernel.spatial.create_dog_ft()
@@ -39,18 +39,18 @@ Wg_t = kernel.temporal.create_biphasic_ft()
 ganglion = network.create_ganglion_cell(kernel=(Wg_r, Wg_t))
 
 # create stimulus
-stimulus = pylgn.stimulus.create_natural_image(filenames="natural_scene.png",
-                                               delay=40*pq.ms,
-                                               duration=80*pq.ms)
+stimulus = pylgn.stimulus.create_natural_image(
+    filenames="natural_scene.png", delay=40 * pq.ms, duration=80 * pq.ms
+)
 network.set_stimulus(stimulus, compute_fft=True)
 
 # compute
 network.compute_response(ganglion)
 
 # visualize
-pylgn.plot.animate_cube(ganglion.response,
-                        title="Ganglion cell responses",
-                        dt=integrator.dt.rescale("ms"))
+pylgn.plot.animate_cube(
+    ganglion.response, title="Ganglion cell responses", dt=integrator.dt.rescale("ms")
+)
 ```
 
 Run it from the [examples](examples) folder, where the image is. The image is a "cameraman" photo by Lav Varshney, released as CC0 and taken from [scikit-image](https://scikit-image.org).
@@ -95,6 +95,7 @@ The repo has a [devcontainer](.devcontainer) with everything set up. Without it,
     uv sync              # create .venv with pylgn and the dev tools
     uv run pytest        # run the tests
     uv run ruff check    # lint; add --fix to apply the safe fixes
+    uv run ruff format   # format the code
 
 To build the docs into `docs/build/html`:
 

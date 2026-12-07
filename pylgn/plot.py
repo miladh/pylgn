@@ -7,6 +7,7 @@ class MidpointNormalize(colors.Normalize):
     """
     https://matplotlib.org/gallery/userdemo/colormap_normalizations.html
     """
+
     def __init__(self, vmin=None, vmax=None, midpoint=None, clip=False):
         self.midpoint = midpoint
         colors.Normalize.__init__(self, vmin, vmax, clip)
@@ -16,10 +17,17 @@ class MidpointNormalize(colors.Normalize):
         return np.ma.masked_array(np.interp(value, x, y))
 
 
-def raster_plot(data, xlabel="Time", ylabel="Neuron",
-                orientation='horizontal', lineoffsets=1, linelengths=0.5,
-                linewidths=None, colors=None, linestyles="solid"):
-
+def raster_plot(
+    data,
+    xlabel="Time",
+    ylabel="Neuron",
+    orientation="horizontal",
+    lineoffsets=1,
+    linelengths=0.5,
+    linewidths=None,
+    colors=None,
+    linestyles="solid",
+):
     """
     Raster plot
 
@@ -47,8 +55,15 @@ def raster_plot(data, xlabel="Time", ylabel="Neuron",
 
     """
     fig, ax = plt.subplots()
-    ax.eventplot(np.array(data), colors=colors, lineoffsets=lineoffsets, linelengths=linelengths,
-                 orientation=orientation, linewidths=linewidths, linestyles=linestyles)
+    ax.eventplot(
+        np.array(data),
+        colors=colors,
+        lineoffsets=lineoffsets,
+        linelengths=linelengths,
+        orientation=orientation,
+        linewidths=linewidths,
+        linestyles=linestyles,
+    )
     ax.set_ylabel(ylabel)
     ax.set_xlabel(xlabel)
     plt.show()
@@ -56,9 +71,17 @@ def raster_plot(data, xlabel="Time", ylabel="Neuron",
     return fig, ax
 
 
-def animate_cube(cube, title=None, dt=None,
-                 vmin=None, vmax=None, cmap="RdBu_r",
-                 save_anim=False, filename="anim.mp4", writer="ffmpeg"):
+def animate_cube(
+    cube,
+    title=None,
+    dt=None,
+    vmin=None,
+    vmax=None,
+    cmap="RdBu_r",
+    save_anim=False,
+    filename="anim.mp4",
+    writer="ffmpeg",
+):
     """
     Animates 3d array
 
@@ -94,21 +117,32 @@ def animate_cube(cube, title=None, dt=None,
 
     def animate(j):
         im.set_data(cube[j, :, :])
-        ttl.set_text("Frame = " + str(j)) if dt is None \
-            else ttl.set_text(f"Time = {round(j*dt.magnitude, 2)} {dt.dimensionality}")
+        ttl.set_text("Frame = " + str(j)) if dt is None else ttl.set_text(
+            f"Time = {round(j * dt.magnitude, 2)} {dt.dimensionality}"
+        )
         return im, ttl
 
     ttl = plt.suptitle("")
-    im = plt.imshow(cube[0, :, :], animated=True,
-                    origin="lower", cmap=cmap,
-                    norm=MidpointNormalize(vmin=vmin, vmax=vmax, midpoint=0.))
+    im = plt.imshow(
+        cube[0, :, :],
+        animated=True,
+        origin="lower",
+        cmap=cmap,
+        norm=MidpointNormalize(vmin=vmin, vmax=vmax, midpoint=0.0),
+    )
 
     plt.tight_layout()
     plt.subplots_adjust(top=0.9)
 
-    anim = animation.FuncAnimation(fig, animate, init_func=init,
-                                   frames=cube.shape[0], interval=50,
-                                   repeat=True, repeat_delay=1000)
+    anim = animation.FuncAnimation(
+        fig,
+        animate,
+        init_func=init,
+        frames=cube.shape[0],
+        interval=50,
+        repeat=True,
+        repeat_delay=1000,
+    )
 
     plt.colorbar()
     if save_anim:
@@ -118,10 +152,18 @@ def animate_cube(cube, title=None, dt=None,
     return anim
 
 
-def animate_spike_activity(data, times, positions, title=None,
-                           marker="o", marker_size=10, marker_color="C0",
-                           save_anim=False, filename="anim.mp4", writer="ffmpeg"):
-
+def animate_spike_activity(
+    data,
+    times,
+    positions,
+    title=None,
+    marker="o",
+    marker_size=10,
+    marker_color="C0",
+    save_anim=False,
+    filename="anim.mp4",
+    writer="ffmpeg",
+):
     """
     Animates spike activity
 
@@ -176,16 +218,21 @@ def animate_spike_activity(data, times, positions, title=None,
 
     def animate(j):
         scat.set_sizes(cube[j, :, :].flatten())
-        ttl.set_text(f"Time = {round(j*dt.magnitude, 2)} {dt.dimensionality}")
+        ttl.set_text(f"Time = {round(j * dt.magnitude, 2)} {dt.dimensionality}")
         return scat, ttl
 
     ttl = plt.suptitle("")
-    scat = plt.scatter(x=x, y=y, s=cube[0, :, :],
-                       marker=marker, c=marker_color)
+    scat = plt.scatter(x=x, y=y, s=cube[0, :, :], marker=marker, c=marker_color)
 
-    anim = animation.FuncAnimation(fig, animate, init_func=init,
-                                   frames=cube.shape[0], interval=100,
-                                   repeat=True, repeat_delay=1000)
+    anim = animation.FuncAnimation(
+        fig,
+        animate,
+        init_func=init,
+        frames=cube.shape[0],
+        interval=100,
+        repeat=True,
+        repeat_delay=1000,
+    )
 
     if save_anim:
         anim.save(filename, writer=writer)

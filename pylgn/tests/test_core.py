@@ -8,29 +8,37 @@ import pylgn.kernels.temporal as tpl
 
 
 def test_freqs():
-    integrator = pylgn.Integrator(nt=1, nr=7, dt=1*pq.ms, dr=0.1*pq.deg)
-    assert (2*np.pi*integrator.spatial_freqs == integrator.spatial_angular_freqs).all()
-    assert (2*np.pi*integrator.temporal_freqs == integrator.temporal_angular_freqs).all()
+    integrator = pylgn.Integrator(nt=1, nr=7, dt=1 * pq.ms, dr=0.1 * pq.deg)
+    assert (
+        2 * np.pi * integrator.spatial_freqs == integrator.spatial_angular_freqs
+    ).all()
+    assert (
+        2 * np.pi * integrator.temporal_freqs == integrator.temporal_angular_freqs
+    ).all()
 
-    assert(integrator.spatial_freqs.units == 1 / pq.deg)
-    assert(integrator.spatial_angular_freqs.units == 1 / pq.deg)
-    assert(integrator.temporal_freqs.units == pq.kHz)
-    assert(integrator.temporal_angular_freqs.units == pq.kHz)
+    assert integrator.spatial_freqs.units == 1 / pq.deg
+    assert integrator.spatial_angular_freqs.units == 1 / pq.deg
+    assert integrator.temporal_freqs.units == pq.kHz
+    assert integrator.temporal_angular_freqs.units == pq.kHz
 
-    integrator = pylgn.Integrator(nt=5, nr=5, dt=1*pq.ms, dr=2*pq.deg)
-    assert (integrator.spatial_freqs == integrator.spatial_angular_freqs/2/np.pi).all()
-    assert (integrator.temporal_freqs == integrator.temporal_angular_freqs/2/np.pi).all()
+    integrator = pylgn.Integrator(nt=5, nr=5, dt=1 * pq.ms, dr=2 * pq.deg)
+    assert (
+        integrator.spatial_freqs == integrator.spatial_angular_freqs / 2 / np.pi
+    ).all()
+    assert (
+        integrator.temporal_freqs == integrator.temporal_angular_freqs / 2 / np.pi
+    ).all()
 
-    assert(integrator.spatial_freqs.units == 1 / pq.deg)
-    assert(integrator.spatial_angular_freqs.units == 1 / pq.deg)
-    assert(integrator.temporal_freqs.units == pq.kHz)
-    assert(integrator.temporal_angular_freqs.units == pq.kHz)
+    assert integrator.spatial_freqs.units == 1 / pq.deg
+    assert integrator.spatial_angular_freqs.units == 1 / pq.deg
+    assert integrator.temporal_freqs.units == pq.kHz
+    assert integrator.temporal_angular_freqs.units == pq.kHz
 
 
 @pytest.mark.core
 def test_core():
-    dt = 5*pq.ms
-    dr = 0.1*pq.deg
+    dt = 5 * pq.ms
+    dr = 0.1 * pq.deg
 
     # create network
     network = pylgn.Network()
@@ -40,23 +48,21 @@ def test_core():
 
     # create neurons
     ganglion = network.create_ganglion_cell()
-    relay = network.create_relay_cell(2./pq.s)
-    cortical = network.create_cortical_cell(0/pq.s)
+    relay = network.create_relay_cell(2.0 / pq.s)
+    cortical = network.create_cortical_cell(0 / pq.s)
 
     # connect neurons
-    Wg_r = spl.create_dog_ft(A=1, a=0.62*pq.deg, B=0.83, b=1.26*pq.deg)
-    Wg_t = tpl.create_biphasic_ft(phase=43*pq.ms,
-                                  damping=0.38,
-                                  delay=0*pq.ms)
+    Wg_r = spl.create_dog_ft(A=1, a=0.62 * pq.deg, B=0.83, b=1.26 * pq.deg)
+    Wg_t = tpl.create_biphasic_ft(phase=43 * pq.ms, damping=0.38, delay=0 * pq.ms)
 
-    Krg_r = spl.create_delta_ft(shift_x=0*pq.deg, shift_y=0*pq.deg)
-    Krg_t = tpl.create_delta_ft(delay=0*pq.ms)
+    Krg_r = spl.create_delta_ft(shift_x=0 * pq.deg, shift_y=0 * pq.deg)
+    Krg_t = tpl.create_delta_ft(delay=0 * pq.ms)
 
-    Krc_r = spl.create_dog_ft(A=1*0.9, a=0.1*pq.deg, B=2*0.9, b=0.9*pq.deg)
-    Krc_t = tpl.create_delta_ft(delay=20*pq.ms)
+    Krc_r = spl.create_dog_ft(A=1 * 0.9, a=0.1 * pq.deg, B=2 * 0.9, b=0.9 * pq.deg)
+    Krc_t = tpl.create_delta_ft(delay=20 * pq.ms)
 
-    Kcr_r = spl.create_delta_ft(shift_x=0*pq.deg, shift_y=0*pq.deg)
-    Kcr_t = tpl.create_delta_ft(delay=0*pq.ms)
+    Kcr_r = spl.create_delta_ft(shift_x=0 * pq.deg, shift_y=0 * pq.deg)
+    Kcr_t = tpl.create_delta_ft(delay=0 * pq.ms)
 
     ganglion.set_kernel((Wg_r, Wg_t))
     network.connect(ganglion, relay, (Krg_r, Krg_t))
@@ -66,10 +72,9 @@ def test_core():
     print(ganglion.annotations["kernel"], "\n")
 
     # create stimulus
-    stimulus = pylgn.stimulus.create_flashing_spot_ft(patch_diameter=4*pq.deg,
-                                                      contrast=4,
-                                                      delay=4*pq.ms,
-                                                      duration=20*pq.ms)
+    stimulus = pylgn.stimulus.create_flashing_spot_ft(
+        patch_diameter=4 * pq.deg, contrast=4, delay=4 * pq.ms, duration=20 * pq.ms
+    )
     network.set_stimulus(stimulus, compute_fft=False)
     # network.set_stimulus(stimulus)
 

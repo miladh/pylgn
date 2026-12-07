@@ -2,7 +2,7 @@ import numpy as np
 import quantities as pq
 
 
-def create_delta_ft(shift_x=0*pq.deg, shift_y=0*pq.deg):
+def create_delta_ft(shift_x=0 * pq.deg, shift_y=0 * pq.deg):
     """
     Create delta_ft closure
 
@@ -18,6 +18,7 @@ def create_delta_ft(shift_x=0*pq.deg, shift_y=0*pq.deg):
     out : function
         Evaluate function
     """
+
     def evaluate(kx, ky):
         """
         Evaluates the delta_ft function
@@ -37,8 +38,7 @@ def create_delta_ft(shift_x=0*pq.deg, shift_y=0*pq.deg):
     return evaluate
 
 
-def create_gauss_ft(A=1, a=0.62*pq.deg,
-                    dx=0.*pq.deg, dy=0.*pq.deg):
+def create_gauss_ft(A=1, a=0.62 * pq.deg, dx=0.0 * pq.deg, dy=0.0 * pq.deg):
     """
     Create Fourier transformed
     Gaussian function closure.
@@ -59,6 +59,7 @@ def create_gauss_ft(A=1, a=0.62*pq.deg,
     out : function
         Evaluate function
     """
+
     def evaluate(kx, ky):
         """
         Evaluates the Fourier transform of gauss function
@@ -74,13 +75,14 @@ def create_gauss_ft(A=1, a=0.62*pq.deg,
             Calculated values
         """
         k2 = kx**2 + ky**2
-        return A * np.exp(-a**2 * k2/4.) * np.exp(-1j * (kx*dx + ky*dy))
+        return A * np.exp(-(a**2) * k2 / 4.0) * np.exp(-1j * (kx * dx + ky * dy))
 
     return evaluate
 
 
-def create_dog_ft(A=1, a=0.62*pq.deg, B=0.85, b=1.26*pq.deg,
-                  dx=0.*pq.deg, dy=0.*pq.deg):
+def create_dog_ft(
+    A=1, a=0.62 * pq.deg, B=0.85, b=1.26 * pq.deg, dx=0.0 * pq.deg, dy=0.0 * pq.deg
+):
     """
     Create Fourier transformed
     difference of Gaussian function closure

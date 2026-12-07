@@ -14,10 +14,10 @@ def heaviside_nonlinearity(rates):
     -------
     out : quantity array
     """
-    return rates.clip(min=0*rates.units)
+    return rates.clip(min=0 * rates.units)
 
 
-def scale_rates(rates, target_population_rate=60.*pq.Hz):
+def scale_rates(rates, target_population_rate=60.0 * pq.Hz):
     """
     Scales the rates to match a target
     mean population rate
@@ -36,7 +36,9 @@ def scale_rates(rates, target_population_rate=60.*pq.Hz):
     if target_population_rate < 0.0:
         raise ValueError("target population rate should be positive")
     if not rates.units == target_population_rate.units:
-        raise AttributeError(f"rates (unit: {rates.units}) and target rate (unit: {target_population_rate.units}) must have same unit")
+        raise AttributeError(
+            f"rates (unit: {rates.units}) and target rate (unit: {target_population_rate.units}) must have same unit"
+        )
 
     rates *= target_population_rate / np.mean(rates)
     return rates
@@ -48,13 +50,13 @@ def nonstationary_poisson(times, rate):
 
     Implemented by Alexander Stasik (a.j.stasik@fys.uio.no)
     """
-    n_exp = (rate.max() * (times.max()-times.min())).simplified
-    t_events = np.sort(np.random.uniform(times.min(),
-                                         times.max(),
-                                         np.random.poisson(n_exp)))
+    n_exp = (rate.max() * (times.max() - times.min())).simplified
+    t_events = np.sort(
+        np.random.uniform(times.min(), times.max(), np.random.poisson(n_exp))
+    )
     mask = np.digitize(t_events, times)
     ratio = rate[mask] / rate.max()
-    mask = np.random.uniform(0., 1., len(ratio)) < ratio
+    mask = np.random.uniform(0.0, 1.0, len(ratio)) < ratio
     return t_events[mask]
 
 
@@ -80,6 +82,8 @@ def generate_spike_train(data, times):
 
     for i in range(Nx):
         for j in range(Ny):
-            spike_trains[i, j] = nonstationary_poisson(times, data[:, i, j]) * times.units
+            spike_trains[i, j] = (
+                nonstationary_poisson(times, data[:, i, j]) * times.units
+            )
 
     return spike_trains

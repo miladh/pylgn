@@ -24,11 +24,17 @@ def test_delta_delta():
     shift_x = x_vec.flatten()[-3]
     shift_y = y_vec.flatten()[8]
 
-    W_ft = tpl.create_delta_ft(delay_W)(w_vec) * spl.create_delta_ft(shift_x=shift_x)(kx_vec, ky_vec)
-    K_ft = tpl.create_delta_ft(delay_K)(w_vec) * spl.create_delta_ft(shift_y=shift_y)(kx_vec, ky_vec)
+    W_ft = tpl.create_delta_ft(delay_W)(w_vec) * spl.create_delta_ft(shift_x=shift_x)(
+        kx_vec, ky_vec
+    )
+    K_ft = tpl.create_delta_ft(delay_K)(w_vec) * spl.create_delta_ft(shift_y=shift_y)(
+        kx_vec, ky_vec
+    )
     G = integrator.compute_inverse_fft(W_ft * K_ft)
 
-    F = create_temporal_delta(1, delay_W)(t_vec-delay_K) * create_spatial_delta(1, shift_x=shift_x)(x_vec, y_vec-shift_y)
+    F = create_temporal_delta(1, delay_W)(t_vec - delay_K) * create_spatial_delta(
+        1, shift_x=shift_x
+    )(x_vec, y_vec - shift_y)
 
     assert (abs(G - F) < complex(1e-12, 1e-12)).all()
 
@@ -45,17 +51,19 @@ def test_biphasic_delta():
     shift_x = x_vec.flatten()[-3]
     shift_y = y_vec.flatten()[8]
 
-    phase, damping = 42.5*pq.ms, 0.38
+    phase, damping = 42.5 * pq.ms, 0.38
 
-    W_ft = tpl.create_biphasic_ft(phase=phase,
-                                  damping=damping,
-                                  delay=delay_W)(w_vec) * spl.create_delta_ft(shift_x=shift_x)(kx_vec, ky_vec)
-    K_ft = tpl.create_delta_ft(delay_K)(w_vec) * spl.create_delta_ft(shift_y=shift_y)(kx_vec, ky_vec)
+    W_ft = tpl.create_biphasic_ft(phase=phase, damping=damping, delay=delay_W)(
+        w_vec
+    ) * spl.create_delta_ft(shift_x=shift_x)(kx_vec, ky_vec)
+    K_ft = tpl.create_delta_ft(delay_K)(w_vec) * spl.create_delta_ft(shift_y=shift_y)(
+        kx_vec, ky_vec
+    )
     G = integrator.compute_inverse_fft(W_ft * K_ft)
 
-    F = create_biphasic(phase=phase,
-                        damping=damping,
-                        delay=delay_W)(t_vec-delay_K) * create_spatial_delta(1, shift_x=shift_x)(x_vec, y_vec-shift_y)
+    F = create_biphasic(phase=phase, damping=damping, delay=delay_W)(
+        t_vec - delay_K
+    ) * create_spatial_delta(1, shift_x=shift_x)(x_vec, y_vec - shift_y)
 
     assert (abs(G - F) < complex(1e-3, 1e-12)).all()
 
@@ -72,13 +80,16 @@ def test_gauss_delta():
     shift_x = x_vec.flatten()[2**5]
     shift_y = y_vec.flatten()[-37]
 
-    W_ft = tpl.create_delta_ft(delay_W)(w_vec) * spl.create_gauss_ft(a=0.62*pq.deg)(kx_vec,
-                                                                                    ky_vec)
-    K_ft = tpl.create_delta_ft(delay_K)(w_vec) * spl.create_delta_ft(shift_x,
-                                                                     shift_y)(kx_vec,
-                                                                              ky_vec)
+    W_ft = tpl.create_delta_ft(delay_W)(w_vec) * spl.create_gauss_ft(a=0.62 * pq.deg)(
+        kx_vec, ky_vec
+    )
+    K_ft = tpl.create_delta_ft(delay_K)(w_vec) * spl.create_delta_ft(shift_x, shift_y)(
+        kx_vec, ky_vec
+    )
     G = integrator.compute_inverse_fft(W_ft * K_ft)
 
-    F = create_temporal_delta(1./integrator.dt, delay_W)(t_vec-delay_K) * create_gauss(a=0.62*pq.deg)(x_vec-shift_x, y_vec-shift_y)
+    F = create_temporal_delta(1.0 / integrator.dt, delay_W)(
+        t_vec - delay_K
+    ) * create_gauss(a=0.62 * pq.deg)(x_vec - shift_x, y_vec - shift_y)
 
     assert (abs(G - F.magnitude) < complex(1e-10, 1e-12)).all()

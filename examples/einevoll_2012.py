@@ -17,13 +17,13 @@ for j, w_c in enumerate(fb_weights):
     network = pylgn.Network()
 
     # create integrator
-    integrator = network.create_integrator(nt=1, nr=7, dt=1*pq.ms, dr=0.1*pq.deg)
+    integrator = network.create_integrator(nt=1, nr=7, dt=1 * pq.ms, dr=0.1 * pq.deg)
 
     # create kernels
     delta_t = kernel.temporal.create_delta_ft()
     delta_s = kernel.spatial.create_delta_ft()
-    Wg_r = kernel.spatial.create_dog_ft(A=1, a=0.25*pq.deg, B=0.85, b=0.83*pq.deg)
-    Krc_r = kernel.spatial.create_gauss_ft(A=1, a=0.83*pq.deg)
+    Wg_r = kernel.spatial.create_dog_ft(A=1, a=0.25 * pq.deg, B=0.85, b=0.83 * pq.deg)
+    Krc_r = kernel.spatial.create_gauss_ft(A=1, a=0.83 * pq.deg)
 
     # create neurons
     ganglion = network.create_ganglion_cell(kernel=(Wg_r, delta_t))
@@ -37,8 +37,9 @@ for j, w_c in enumerate(fb_weights):
 
     for i, d in enumerate(patch_diameter):
         # create stimulus
-        stimulus = pylgn.stimulus.create_patch_grating_ft(wavenumber=0,
-                                                          patch_diameter=d)
+        stimulus = pylgn.stimulus.create_patch_grating_ft(
+            wavenumber=0, patch_diameter=d
+        )
         network.set_stimulus(stimulus)
 
         # compute
@@ -50,8 +51,8 @@ for j, w_c in enumerate(fb_weights):
     network.clear()
 
 # visualize
-plt.plot(patch_diameter, response[:, 0], '-o', label=f"FB weight={fb_weights[0]}")
-plt.plot(patch_diameter, response[:, 1], '-o', label=f"FB weight={fb_weights[1]}")
+plt.plot(patch_diameter, response[:, 0], "-o", label=f"FB weight={fb_weights[0]}")
+plt.plot(patch_diameter, response[:, 1], "-o", label=f"FB weight={fb_weights[1]}")
 plt.xlabel("Diameter (deg)")
 plt.ylabel("Response (1/s)")
 plt.legend()

@@ -5,12 +5,13 @@ Each function returns a kernel of the angular wavenumbers ``kx`` and ``ky``. Pai
 it with a temporal kernel to make a neuron's impulse-response function or a
 connection kernel, such as ``(create_gauss_ft(), temporal.create_delta_ft())``.
 
-Give lengths as quantities in the integrator's spatial unit, such as ``pq.deg``.
+Give lengths as quantities, such as ``0.5 * pq.deg``, or as plain numbers in degrees.
 """
 
 import numpy as np
 import quantities as pq
 
+from ..helper import in_grid_units
 from ..typing import Scalar, SpatialKernelFT
 
 
@@ -35,7 +36,8 @@ def create_delta_ft(
 
     def evaluate(kx, ky):
         """Evaluate the delta kernel's Fourier transform at ``kx`` and ``ky``."""
-        return np.exp(-1j * (kx * shift_x + ky * shift_y))
+        sx, sy = (in_grid_units(s, pq.deg, kx) for s in (shift_x, shift_y))
+        return np.exp(-1j * (kx * sx + ky * sy))
 
     return evaluate
 
@@ -70,8 +72,9 @@ def create_gauss_ft(
 
     def evaluate(kx, ky):
         """Evaluate the Gaussian's Fourier transform at ``kx`` and ``ky``."""
+        width, x0, y0 = (in_grid_units(p, pq.deg, kx) for p in (a, dx, dy))
         k2 = kx**2 + ky**2
-        return A * np.exp(-(a**2) * k2 / 4.0) * np.exp(-1j * (kx * dx + ky * dy))
+        return A * np.exp(-(width**2) * k2 / 4.0) * np.exp(-1j * (kx * x0 + ky * y0))
 
     return evaluate
 

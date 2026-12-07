@@ -3,96 +3,66 @@
 [![codecov](https://codecov.io/gh/miladh/pylgn/branch/main/graph/badge.svg)](https://codecov.io/gh/miladh/pylgn)
 [![Project Status: Active - The project has reached a stable, usable state and is being actively developed.](https://www.repostatus.org/badges/latest/active.svg)](https://www.repostatus.org/#active)
 
+# pyLGN
 
+**Simulate how the early visual system responds to what it sees.**
 
-## pyLGN: a simulator of neural activity in the early part of the visual system 
+pyLGN computes how cells in the retina, the lateral geniculate nucleus (LGN) and the primary visual cortex respond over space and time to a visual stimulus. It is built on a mechanistic firing-rate model that includes the feedback loop between thalamus and cortex. Responses are computed in Fourier space, so a whole network runs in seconds, which makes it quick to explore how the LGN circuit might be organized.
 
-pyLGN is a visual stimulus-driven simulator of spatiotemporal cell responses in the early part of the visual system consisting of the retina, lateral geniculate nucleus (LGN) and primary visual cortex. The simulator is based on a mechanistic, firing rate model that incorporates the influence of thalamocortical loops, in addition to the feedforward responses. The advantage of the simulator lies in its computational and conceptual ease, allowing for fast and comprehensive exploration of various scenarios for the organization of the LGN circuit.
+## Install
 
-### Table of contents
+    pip install cinpla-pylgn
 
-- [Example](#example)
-- [Documentation](#documentation)
-- [Installation](#installation)
-- [Dependencies](#dependencies)
-- [Development](#development)
-- [Citation](#citation)
+pyLGN needs Python 3.12 or newer. On PyPI the package is `cinpla-pylgn`; in Python it is `import pylgn`.
 
-### Example
-In this example a natural image is used as stimulus to stimulate a layer of (ON-center) ganglion cells. The static image is shown in 80 ms after a 40 ms delay, and the response of the ganglion cells is shown as a heatmap from blue to red (low to high response).
+## Example
+
+Show a natural image to a layer of ON-center ganglion cells and watch them respond:
 
 ```python
 import matplotlib.pyplot as plt
-import pylgn
-import pylgn.kernels as kernel
 import quantities as pq
 
-# create network
+import pylgn
+
 network = pylgn.Network()
-
-# create integrator
 integrator = network.create_integrator(nt=8, nr=9, dt=1 * pq.ms, dr=0.1 * pq.deg)
+ganglion = network.create_ganglion_cell()
 
-# create kernels
-Wg_r = kernel.spatial.create_dog_ft()
-Wg_t = kernel.temporal.create_biphasic_ft()
-
-# create neurons
-ganglion = network.create_ganglion_cell(kernel=(Wg_r, Wg_t))
-
-# create stimulus
+# The image appears after 40 ms and stays for 80 ms
 stimulus = pylgn.stimulus.create_natural_image(
-    filenames="natural_scene.png", delay=40 * pq.ms, duration=80 * pq.ms
+    "natural_scene.png", delay=40 * pq.ms, duration=80 * pq.ms
 )
 network.set_stimulus(stimulus)
-
-# compute
 network.compute_response(ganglion)
 
-# visualize
 anim = pylgn.plot.animate_cube(
-    ganglion.response, title="Ganglion cell responses", dt=integrator.dt.rescale("ms")
+    ganglion.response, title="Ganglion cell responses", dt=integrator.dt
 )
 plt.show()
 ```
 
-Run it from the [examples](https://github.com/miladh/pylgn/tree/main/examples) folder, where the image is. The image is a "cameraman" photo by Lav Varshney, released as CC0 and taken from [scikit-image](https://scikit-image.org).
-
-The resulting response is shown below:
 <p align="center">
-  <img width="384" height="288" src="https://raw.githubusercontent.com/miladh/pylgn/main/docs/images/natural_scene.gif">
+  <img width="384" height="288" src="https://raw.githubusercontent.com/miladh/pylgn/main/docs/images/natural_scene.gif" alt="Animated response of the ganglion cells to the image">
 </p>
 
+The response goes from low (blue) to high (red). Run the example from the [examples](https://github.com/miladh/pylgn/tree/main/examples) folder, which has the image: a "cameraman" photo by Lav Varshney, released as CC0 and taken from [scikit-image](https://scikit-image.org).
 
-### Documentation 
-- The documentation for pyLGN can be found at https://pylgn.readthedocs.io.
+## Learn more
 
-- Scientific paper: [Mobarhan MH, Halnes G, Martínez-Cañada P, Hafting T, Fyhn M, Einevoll G. (2018). PLOS Computational Biology 14(5): e1006156. https://doi.org/10.1371/journal.pcbi.1006156](https://doi.org/10.1371/journal.pcbi.1006156)
+- [Documentation](https://pylgn.readthedocs.io): a quick start, the building blocks of a network, and the full API.
+- [Examples](https://github.com/miladh/pylgn/tree/main/examples): reproduce figures from published studies, or turn responses into spike trains.
 
+## Citation
 
-### Installation
+If you use pyLGN in your work, please cite:
 
-pyLGN needs Python 3.12 or newer. Install it from [PyPI](https://pypi.org/project/cinpla-pylgn/) with pip, which also installs its dependencies:
+> Mobarhan MH, Halnes G, Martínez-Cañada P, Hafting T, Fyhn M, Einevoll GT (2018). Firing-rate based network modeling of the dLGN circuit: Effects of cortical feedback on spatiotemporal response properties of relay cells. *PLOS Computational Biology* 14(5): e1006156. https://doi.org/10.1371/journal.pcbi.1006156
 
-    pip install cinpla-pylgn
-
-On PyPI the package is called `cinpla-pylgn`, but in Python it is still `import pylgn`.
-For the latest changes that aren't released yet, install from GitHub:
-
-    pip install git+https://github.com/miladh/pylgn
-
-The 2018 release (0.92) is still on the [cinpla conda channel](https://anaconda.org/cinpla/pylgn). It runs on Python 3.10 or older:
-
-    conda install -c conda-forge -c cinpla pylgn=0.92
-
-### Contributing
+## Contributing
 
 [CONTRIBUTING.md](https://github.com/miladh/pylgn/blob/main/CONTRIBUTING.md) explains how to set up a development environment, run the checks and make a release.
 
-### Citation
-If you use pyLGN in your work, please cite:
+## License
 
-[Mobarhan MH, Halnes G, Martínez-Cañada P, Hafting T, Fyhn M, Einevoll G. (2018). PLOS Computational Biology 14(5): e1006156. https://doi.org/10.1371/journal.pcbi.1006156](https://doi.org/10.1371/journal.pcbi.1006156)
-
-### License
 pyLGN is released under the [GNU General Public License v3.0](https://github.com/miladh/pylgn/blob/main/LICENSE).

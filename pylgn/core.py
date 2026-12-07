@@ -181,7 +181,8 @@ class Integrator:
             temporal angular frequencies
 
         """
-        return self._w_vec.rescale(pq.kHz)
+        # fftfreq keeps the units of dt, but numpy's types return a plain ndarray
+        return self._w_vec.rescale(pq.kHz)  # ty: ignore[missing-union-attribute]
 
     @property
     def temporal_freqs(self):
@@ -497,8 +498,8 @@ class Network:
         ----------
         neuron : pylgn.Neuron
         """
-        if self.stimulus.ft is None:
-            raise ValueError("Stimulus is not set. Use network.set_stimulus(stimuls).")
+        if self.stimulus is None or self.stimulus.ft is None:
+            raise ValueError("Stimulus is not set. Use network.set_stimulus(stimulus).")
 
         neuron.response_ft_is_computed = True
         if not neuron.irf_ft_is_computed or recompute_irf_ft:
@@ -707,6 +708,10 @@ class Neuron(ABC):
             Response of neuron in the center of grid over time
 
         """
+        if self.response is None:
+            raise ValueError(
+                "Response is not computed. Use network.compute_response(neuron)."
+            )
         idx = int(self.response.shape[1] / 2)
         return np.real(self.response[:, idx, idx])
 

@@ -318,6 +318,7 @@ def test_fullfield_grating_with_fft():
         angular_freq=0, wavenumber=2, orient=33, contrast=1
     )
     network.set_stimulus(stimulus, compute_fft=True)
+    assert network.stimulus is not None
     assert (
         abs(integrator.compute_inverse_fft(network.stimulus.ft) - stimulus(t, x, y))
         < 1e-12

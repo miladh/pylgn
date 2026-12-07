@@ -551,7 +551,11 @@ def create_natural_image(filenames, delay=0 * pq.ms, duration=0 * pq.ms):
         stim = np.zeros([Nt, Nx, Ny])
 
         for i, filename in enumerate(filenames):
-            im = Image.open(filename).convert("L").transpose(Image.FLIP_TOP_BOTTOM)
+            im = (
+                Image.open(filename)
+                .convert("L")
+                .transpose(Image.Transpose.FLIP_TOP_BOTTOM)
+            )
             t_start = delay + i * (delay + duration)
             t_stop = (i + 1) * (duration + delay)
             stim += np.array(im.resize((Ny, Nx))) * (
@@ -616,7 +620,11 @@ def create_natural_movie(filename):
                 im.seek(im.tell() + ti)
             except EOFError:
                 break
-            frame = im.convert("L").transpose(Image.FLIP_TOP_BOTTOM).resize((Ny, Nx))
+            frame = (
+                im.convert("L")
+                .transpose(Image.Transpose.FLIP_TOP_BOTTOM)
+                .resize((Ny, Nx))
+            )
             stim[i, :, :] = np.array(frame)
             stim[i, :, :] = (
                 2

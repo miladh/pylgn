@@ -96,6 +96,7 @@ The repo has a [devcontainer](.devcontainer) with everything set up. Without it,
     uv run pytest        # run the tests
     uv run ruff check    # lint; add --fix to apply the safe fixes
     uv run ruff format   # format the code
+    uv run ty check      # check the types
 
 To build the docs into `docs/build/html`:
 

@@ -24,6 +24,7 @@ dev = [
     "ipython",
     "pytest",
     "ruff>=0.17.6",
+    "ty>=1.2.0",
 ]
 docs = [
     "sphinx",

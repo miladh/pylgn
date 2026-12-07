@@ -44,6 +44,17 @@ jobs:
       # Fails if any file isn't formatted, and shows the diff to fix it
       - run: uv run --locked ruff format --diff
 
+  types:
+    name: Types
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+        with:
+          cache-suffix: types
+      # ty's version comes from uv.lock; github format annotates the PR diff
+      - run: uv run --locked ty check --output-format github
+
   docs:
     name: Docs
     runs-on: ubuntu-latest

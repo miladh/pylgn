@@ -14,7 +14,8 @@ class MidpointNormalize(colors.Normalize):
 
     def __call__(self, value, clip=None):
         x, y = [self.vmin, self.midpoint, self.vmax], [0, 0.5, 1]
-        return np.ma.masked_array(np.interp(value, x, y))
+        # matplotlib types vmin and vmax as optional; pylgn always sets them
+        return np.ma.masked_array(np.interp(value, x, y))  # ty: ignore[no-matching-overload]
 
 
 def raster_plot(

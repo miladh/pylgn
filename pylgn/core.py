@@ -4,6 +4,8 @@ from collections import defaultdict
 import numpy as np
 import quantities as pq
 
+from ._typing import QuantityArray, Scalar
+
 
 def _unpack_kernel_tuple(kernel):
     from inspect import signature
@@ -79,7 +81,7 @@ class Integrator:
          Spatial frequency resolution
     """
 
-    def __init__(self, nt, nr, dt, dr):
+    def __init__(self, nt: int, nr: int, dt: Scalar, dr: Scalar) -> None:
         """
         Integrator constructor
 
@@ -104,15 +106,17 @@ class Integrator:
         self.dw = self.w_s / self.Nt
         self.dk = self.k_s / self.Nr
 
-        self._t_vec = np.linspace(0, self.Nt - 1, self.Nt) * self.dt
-        self._r_vec = np.linspace(-self.Nr / 2, self.Nr / 2 - 1, self.Nr) * self.dr
-        self._w_vec = np.fft.fftfreq(self.Nt, self.dt) * -2 * np.pi
-        self._k_vec = np.fft.fftfreq(self.Nr, self.dr) * 2 * np.pi
+        self._t_vec: QuantityArray = np.linspace(0, self.Nt - 1, self.Nt) * self.dt
+        self._r_vec: QuantityArray = (
+            np.linspace(-self.Nr / 2, self.Nr / 2 - 1, self.Nr) * self.dr
+        )
+        self._w_vec: QuantityArray = np.fft.fftfreq(self.Nt, self.dt) * -2 * np.pi
+        self._k_vec: QuantityArray = np.fft.fftfreq(self.Nr, self.dr) * 2 * np.pi
 
         self._fft_factor = self.dt.magnitude * self.dr.magnitude**2
         self._ifft_factor = 1.0 / self._fft_factor
 
-    def meshgrid(self):
+    def meshgrid(self) -> tuple[QuantityArray, ...]:
         """
         Spatiotemporal meshgrid
 
@@ -126,7 +130,7 @@ class Integrator:
             self._t_vec, self._r_vec, self._r_vec, indexing="ij", sparse=True
         )
 
-    def freq_meshgrid(self):
+    def freq_meshgrid(self) -> tuple[QuantityArray, ...]:
         """
         Frequency meshgrid
 
@@ -145,7 +149,7 @@ class Integrator:
         )
 
     @property
-    def times(self):
+    def times(self) -> QuantityArray:
         """
         Time array
 
@@ -158,7 +162,7 @@ class Integrator:
         return self._t_vec
 
     @property
-    def positions(self):
+    def positions(self) -> QuantityArray:
         """
         Position array
 
@@ -171,7 +175,7 @@ class Integrator:
         return self._r_vec
 
     @property
-    def temporal_angular_freqs(self):
+    def temporal_angular_freqs(self) -> QuantityArray:
         """
         Temporal angular frequency array
 
@@ -181,11 +185,10 @@ class Integrator:
             temporal angular frequencies
 
         """
-        # fftfreq keeps the units of dt, but numpy's types return a plain ndarray
-        return self._w_vec.rescale(pq.kHz)  # ty: ignore[missing-union-attribute]
+        return self._w_vec.rescale(pq.kHz)
 
     @property
-    def temporal_freqs(self):
+    def temporal_freqs(self) -> QuantityArray:
         """
         Temporal frequency array
 
@@ -198,7 +201,7 @@ class Integrator:
         return self.temporal_angular_freqs / 2 / np.pi
 
     @property
-    def spatial_angular_freqs(self):
+    def spatial_angular_freqs(self) -> QuantityArray:
         """
         Spatial angular frequency array
 
@@ -211,7 +214,7 @@ class Integrator:
         return self._k_vec
 
     @property
-    def spatial_freqs(self):
+    def spatial_freqs(self) -> QuantityArray:
         """
         Spatial frequency array
 
@@ -223,7 +226,7 @@ class Integrator:
         """
         return self.spatial_angular_freqs / 2 / np.pi
 
-    def compute_inverse_fft(self, cube):
+    def compute_inverse_fft(self, cube: np.ndarray) -> np.ndarray:
         """
         Computes inverse fast Fourier transform.
 
@@ -242,7 +245,7 @@ class Integrator:
         cube = np.fft.irfftn(cube)
         return np.fft.fftshift(cube, axes=(1, 2)) * self._ifft_factor
 
-    def compute_fft(self, cube):
+    def compute_fft(self, cube: np.ndarray) -> np.ndarray:
         """
         Computes fast Fourier transform.
 

@@ -51,7 +51,7 @@ def _is_stimulus_function(
 def _unpack_kernel_tuple(
     kernel: tuple[Callable[..., Result], Callable[..., Result]],
 ) -> SpatiotemporalKernelFT:
-    """Combines a (spatial, temporal) kernel pair, in either order, into one kernel."""
+    """Combine a (spatial, temporal) kernel pair, in either order, into one kernel."""
     if not isinstance(kernel, tuple):
         raise TypeError(f"kernel must be a tuple, not {type(kernel).__name__}")
 
@@ -66,18 +66,23 @@ def _unpack_kernel_tuple(
 
 def closure_params(closure: Callable[..., object]) -> dict[str, Any]:
     """
-    Stores closure parameters in a dict
+    Return the parameters a kernel or stimulus was created with.
+
+    pyLGN's ``create_*`` functions return functions that remember their
+    parameters. This reads them back, including those of nested kernels.
 
     Parameters
     ----------
-    closure : function
-            A closure function
+    closure : callable
+        A kernel or stimulus, such as one returned by
+        :func:`pylgn.kernels.spatial.create_gauss_ft`.
 
     Returns
     -------
-    out : dict
-        Dictionary
-
+    dict
+        ``"type"``: the name of the function that created it, and ``"params"``:
+        its parameters. Empty for callables that aren't functions, such as
+        class instances.
     """
     attrs: dict[str, Any] = {}
 
@@ -112,44 +117,39 @@ def closure_params(closure: Callable[..., object]) -> dict[str, Any]:
 ##############################################################
 class Integrator:
     """
-    Integrator class for fast Fourier transform calculations.
+    The grid in time and space that responses are computed on.
+
+    The grid has ``2**nt`` time steps and ``2**nr`` by ``2**nr`` positions.
+    Usually created with :meth:`Network.create_integrator`.
+
+    Parameters
+    ----------
+    nt : int
+        The number of time steps is ``2**nt``.
+    nr : int
+        The number of positions along x and along y is ``2**nr``.
+    dt : quantity scalar
+        The time step. A plain number is in ms.
+    dr : quantity scalar
+        The distance between neighbouring positions. A plain number is in deg.
 
     Attributes
     ----------
-    times
-    positions
-    temporal_angular_freqs
-    spatial_angular_freqs
     Nt : int
-         Number of temporal points
+        The number of time steps.
     Nr : int
-         Number of spatial points
+        The number of positions along x and along y.
     dt : quantity scalar
-         Temporal resolution
+        The time step, in ms.
     dr : quantity scalar
-         Spatial resolution
+        The distance between neighbouring positions, in deg.
     dw : quantity scalar
-         Temporal frequency resolution
+        The step between temporal angular frequencies.
     dk : quantity scalar
-         Spatial frequency resolution
+        The step between spatial angular frequencies.
     """
 
     def __init__(self, nt: int, nr: int, dt: Scalar, dr: Scalar) -> None:
-        """
-        Integrator constructor
-
-        Parameters
-        ----------
-        nt : int
-             The power to raise 2 to. Number of temporal points is 2**nt.
-        nr : int
-             The power to raise 2 to. Number of spatial points is 2**nr.
-        dt : quantity scalar
-             Temporal resolution
-        dr : quantity scalar
-             Spatial resolution
-        """
-
         self.Nt = int(2**nt)
         self.Nr = int(2**nr)
         self.dt = dt.rescale("ms") if isinstance(dt, pq.Quantity) else dt * pq.ms
@@ -171,13 +171,12 @@ class Integrator:
 
     def meshgrid(self) -> tuple[QuantityArray, ...]:
         """
-        Spatiotemporal meshgrid
+        Return the times and positions of the grid, ready to broadcast.
 
         Returns
         -------
-        out : t_vec, y_vec, x_vec: quantity arrays
-            time, x, and y values.
-
+        t, y, x : quantity arrays
+            Sparse arrays that broadcast to shape (Nt, Nr, Nr).
         """
         return np.meshgrid(
             self._t_vec, self._r_vec, self._r_vec, indexing="ij", sparse=True
@@ -185,13 +184,15 @@ class Integrator:
 
     def freq_meshgrid(self) -> tuple[QuantityArray, ...]:
         """
-        Frequency meshgrid
+        Return the angular frequencies of the grid, ready to broadcast.
+
+        Only the ``Nr // 2 + 1`` non-negative ``kx`` are included: responses are
+        real, so the rest of their Fourier transform is redundant.
 
         Returns
         -------
-        out : w_vec, ky_vec, kx_vec: quantity arrays
-            temporal and spatial frequency values.
-
+        w, ky, kx : quantity arrays
+            Sparse arrays that broadcast to shape (Nt, Nr, Nr // 2 + 1).
         """
         return np.meshgrid(
             self._w_vec,
@@ -203,116 +204,77 @@ class Integrator:
 
     @property
     def times(self) -> QuantityArray:
-        """
-        Time array
-
-        Returns
-        -------
-        out : quantity array
-            times
-
-        """
+        """The time of each step, starting at 0, in ms."""
         return self._t_vec
 
     @property
     def positions(self) -> QuantityArray:
-        """
-        Position array
-
-        Returns
-        -------
-        out : quantity array
-            positions
-
-        """
+        """The positions along x and along y, centred on 0, in deg."""
         return self._r_vec
 
     @property
     def temporal_angular_freqs(self) -> QuantityArray:
         """
-        Temporal angular frequency array
+        The temporal angular frequencies of the grid, in kHz (1/ms).
 
-        Returns
-        -------
-        out : quantity array
-            temporal angular frequencies
-
+        In the order the FFT uses: 0, then the positive, then the negative ones.
         """
         return self._w_vec.rescale(pq.kHz)
 
     @property
     def temporal_freqs(self) -> QuantityArray:
-        """
-        Temporal frequency array
-
-        Returns
-        -------
-        out : quantity array
-            temporal frequencies
-
-        """
+        """The temporal frequencies, :attr:`temporal_angular_freqs` / 2π."""
         return self.temporal_angular_freqs / 2 / np.pi
 
     @property
     def spatial_angular_freqs(self) -> QuantityArray:
         """
-        Spatial angular frequency array
+        The spatial angular frequencies of the grid, in 1/deg.
 
-        Returns
-        -------
-        out : quantity array
-            spatial angular frequencies
-
+        In the order the FFT uses: 0, then the positive, then the negative ones.
         """
         return self._k_vec
 
     @property
     def spatial_freqs(self) -> QuantityArray:
-        """
-        Spatial frequency array
-
-        Returns
-        -------
-        out : quantity array
-            spatial frequencies
-
-        """
+        """The spatial frequencies, :attr:`spatial_angular_freqs` / 2π."""
         return self.spatial_angular_freqs / 2 / np.pi
 
     def compute_inverse_fft(self, cube: np.ndarray) -> np.ndarray:
         """
-        Computes inverse fast Fourier transform.
+        Transform from frequencies back to time and space.
+
+        The inverse of :meth:`compute_fft`.
 
         Parameters
         ----------
-        cube : array_like
-             input array (3-dimensional)
-
+        cube : ndarray
+            Values on the frequency grid, with shape (Nt, Nr, Nr // 2 + 1).
 
         Returns
         -------
-        out : array_like
-            transformed array
-
+        ndarray
+            Real values on the grid, with shape (Nt, Nr, Nr).
         """
         cube = np.fft.irfftn(cube)
         return np.fft.fftshift(cube, axes=(1, 2)) * self._ifft_factor
 
     def compute_fft(self, cube: np.ndarray) -> np.ndarray:
         """
-        Computes fast Fourier transform.
+        Transform values in time and space to frequencies.
+
+        Scaled by ``dt * dr**2``, so it approximates the continuous Fourier
+        transform that the analytical kernels and stimuli use.
 
         Parameters
         ----------
-        cube : array_like
-             input array (3-dimensional)
-
+        cube : ndarray
+            Real values on the grid, with shape (Nt, Nr, Nr).
 
         Returns
         -------
-        out : array_like
-            transformed array
-
+        ndarray
+            Values on the frequency grid, with shape (Nt, Nr, Nr // 2 + 1).
         """
         cube = np.fft.rfftn(np.fft.fftshift(cube, axes=(1, 2)))
         return cube * self._fft_factor
@@ -323,7 +285,12 @@ class Integrator:
 ##############################################################
 class Network:
     """
-    Network class
+    A network of neuron populations, the stimulus they see, and the grid.
+
+    Build a network in four steps: create the grid with
+    :meth:`create_integrator`, add neurons with the ``create_*`` methods and
+    :meth:`connect` them, set a stimulus with :meth:`set_stimulus`, then
+    :meth:`compute_response`.
 
     Parameters
     ----------
@@ -334,12 +301,21 @@ class Network:
 
     Attributes
     ----------
-    neurons : list
-         List with pylgn.Neuron objects
-    integrator : pylgn.Integrator
-         Integrator object
-    stimulus : pylgn.Stimulus
-         Stimulus object
+    neurons : list of Neuron
+        The neuron populations, in the order they were created.
+    stimulus : Stimulus or None
+        The stimulus, set by :meth:`set_stimulus`.
+
+    Examples
+    --------
+    >>> import pylgn
+    >>> network = pylgn.Network()
+    >>> integrator = network.create_integrator(nt=5, nr=6, dt=1, dr=0.1)
+    >>> ganglion = network.create_ganglion_cell()
+    >>> network.set_stimulus(pylgn.stimulus.create_fullfield_grating_ft())
+    >>> network.compute_response(ganglion)
+    >>> ganglion.response.shape
+    (32, 64, 64)
     """
 
     def __init__(self, memory_efficient: bool = False) -> None:
@@ -350,7 +326,14 @@ class Network:
 
     @property
     def integrator(self) -> Integrator:
-        """The integrator, set by :meth:`create_integrator`."""
+        """
+        The grid, set by :meth:`create_integrator`.
+
+        Raises
+        ------
+        ValueError
+            If :meth:`create_integrator` hasn't been called.
+        """
         if self._integrator is None:
             raise ValueError(
                 "Integrator is not set. Use network.create_integrator(nt, nr, dt, dr)."
@@ -363,23 +346,22 @@ class Network:
 
     def create_integrator(self, nt: int, nr: int, dt: Scalar, dr: Scalar) -> Integrator:
         """
-        Create and set integrator
+        Create the grid in time and space that responses are computed on.
 
         Parameters
         ----------
         nt : int
-             The power to raise 2 to. Number of temporal points is 2**nt.
+            The number of time steps is ``2**nt``.
         nr : int
-             The power to raise 2 to. Number of spatial points is 2**nr.
+            The number of positions along x and along y is ``2**nr``.
         dt : quantity scalar
-             Temporal resolution
+            The time step. A plain number is in ms.
         dr : quantity scalar
-             Spatial resolution
+            The distance between neighbouring positions. A plain number is in deg.
 
         Returns
         -------
-        out : pylgn.Integrator
-            Integrator object
+        Integrator
         """
         self.integrator = Integrator(nt, nr, dt, dr)
         return self.integrator
@@ -391,21 +373,21 @@ class Network:
         annotations: Mapping[str, object] | None = None,
     ) -> "DescriptiveNeuron":
         """
-        Create descriptive neuron
+        Add a population of neurons described by their impulse response alone.
 
         Parameters
         ----------
-        background_response : quantity scalar
-            Background activity.
-        kernel : function
-            Impulse-response function.
+        background_response : quantity scalar, optional
+            The rate without a stimulus. A plain number is in 1/s.
+        kernel : kernel
+            The impulse-response function: a function of ``w``, ``kx`` and
+            ``ky``, or a (spatial, temporal) pair of kernels. Required.
         annotations : dict, optional
-            Dictionary with various annotations.
+            Extra information to store in :attr:`Neuron.annotations`.
 
         Returns
         -------
-        out : pylgn.DescriptiveNeuron
-            Descriptive neuron object
+        DescriptiveNeuron
         """
         neuron = DescriptiveNeuron(
             background_response=background_response,
@@ -423,21 +405,22 @@ class Network:
         annotations: Mapping[str, object] | None = None,
     ) -> "Ganglion":
         """
-        Create ganglion cell
+        Add a population of retinal ganglion cells.
 
         Parameters
         ----------
-        background_response : quantity scalar
-            Background activity.
-        kernel : function
-            Impulse-response function.
+        background_response : quantity scalar, optional
+            The rate without a stimulus. A plain number is in 1/s.
+        kernel : kernel, optional
+            The impulse-response function: a function of ``w``, ``kx`` and
+            ``ky``, or a (spatial, temporal) pair of kernels. By default, a
+            difference of Gaussians in space and a biphasic function in time.
         annotations : dict, optional
-            Dictionary with various annotations.
+            Extra information to store in :attr:`Neuron.annotations`.
 
         Returns
         -------
-        out : pylgn.Ganglion
-            Ganglion object
+        Ganglion
         """
         ganglion = Ganglion(
             background_response=background_response,
@@ -454,21 +437,24 @@ class Network:
         annotations: Mapping[str, object] | None = None,
     ) -> "Relay":
         """
-        Create relay cell
+        Add the population of relay cells. A network has at most one.
 
         Parameters
         ----------
-        background_response : quantity scalar
-            Background activity.
+        background_response : quantity scalar, optional
+            The rate without a stimulus. A plain number is in 1/s.
         annotations : dict, optional
-            Dictionary with various annotations.
+            Extra information to store in :attr:`Neuron.annotations`.
 
         Returns
         -------
-        out : pylgn.Relay
-            Relay object
-        """
+        Relay
 
+        Raises
+        ------
+        ValueError
+            If the network already has relay cells.
+        """
         if len([neuron for neuron in self.neurons if isinstance(neuron, Relay)]) != 0:
             raise ValueError("network already has relay cell population")
 
@@ -483,19 +469,18 @@ class Network:
         annotations: Mapping[str, object] | None = None,
     ) -> "Cortical":
         """
-        Create cortical cell
+        Add a population of cortical cells.
 
         Parameters
         ----------
-        background_response : quantity scalar
-            Background activity.
+        background_response : quantity scalar, optional
+            The rate without a stimulus. A plain number is in 1/s.
         annotations : dict, optional
-            Dictionary with various annotations.
+            Extra information to store in :attr:`Neuron.annotations`.
 
         Returns
         -------
-        out : pylgn.Cortical
-            Cortical object
+        Cortical
         """
         cortical = Cortical(background_response, annotations=annotations)
         self.neurons.append(cortical)
@@ -508,18 +493,26 @@ class Network:
         compute_fft: bool | None = None,
     ) -> None:
         """
-        Sets the stimulus.
+        Set the stimulus that the neurons respond to.
+
+        Give either the stimulus's Fourier transform, a function of ``w``, ``kx``
+        and ``ky``, or the stimulus itself, a function of ``t``, ``x`` and ``y``.
+        A stimulus itself is transformed numerically on the grid, which works for
+        any stimulus but is slower and less exact. See :mod:`pylgn.stimulus`.
 
         Parameters
         ----------
         closure : callable
-            The stimulus: either its Fourier transform, a function of ``w``, ``kx``
-            and ``ky``, or the stimulus itself, a function of ``t``, ``x`` and ``y``.
+            The stimulus or its Fourier transform.
         compute_fft : bool, optional
-            Whether to compute the Fourier transform of the stimulus numerically.
-            By default, this follows from the argument names of ``closure``: True
-            for ``t``, ``x`` and ``y``, False for ``w``, ``kx`` and ``ky``.
+            Whether to transform the stimulus numerically. By default, this
+            follows from the argument names of ``closure``.
 
+        Raises
+        ------
+        TypeError
+            If ``closure`` takes neither ``w``, ``kx`` and ``ky`` nor ``t``,
+            ``x`` and ``y``.
         """
         self.stimulus = Stimulus(closure)
         closure_args = getfullargspec(closure).args
@@ -555,18 +548,27 @@ class Network:
         self, source: "Neuron", target: "Neuron", kernel: Kernel, weight: float = 1.0
     ) -> None:
         """
-        Connect neurons.
+        Connect one neuron population to another.
+
+        Relay cells take input from ganglion and cortical cells, and cortical
+        cells from one relay population.
 
         Parameters
         ----------
-        source : pylgn.Neuron
-            Source neuron
-        target : pylgn.Neuron
-            Target neuron
-        kernel : function
-            Connectivity kernel
-        weight : float
-            Connectivity weight
+        source : Neuron
+            The population that sends the input.
+        target : Neuron
+            The population that receives it.
+        kernel : kernel
+            How the input spreads in space and time: a function of ``w``, ``kx``
+            and ``ky``, or a (spatial, temporal) pair of kernels in either order.
+        weight : float, optional
+            The strength of the connection. Negative for inhibition.
+
+        Raises
+        ------
+        TypeError
+            If ``target`` can't receive input from ``source``.
         """
         if isinstance(kernel, tuple):
             spatiotemporal_kernel = _unpack_kernel_tuple(kernel)
@@ -577,12 +579,13 @@ class Network:
 
     def compute_irf_ft(self, neuron: "Neuron") -> None:
         """
-        Computes the Fourier transform of the
-        impulse-response function of a neuron.
+        Compute the Fourier transform of a neuron's impulse response.
+
+        The result is stored in ``neuron.irf_ft``.
 
         Parameters
         ----------
-        neuron : pylgn.Neuron
+        neuron : Neuron
         """
         neuron.irf_ft_is_computed = True
         w_vec, ky_vec, kx_vec = self.integrator.freq_meshgrid()
@@ -592,11 +595,20 @@ class Network:
         self, neuron: "Neuron", recompute_irf_ft: bool = False
     ) -> None:
         """
-        Computes the Fourier transform of the response of a neuron.
+        Compute the Fourier transform of a neuron's response to the stimulus.
+
+        The result is stored in ``neuron.response_ft``.
 
         Parameters
         ----------
-        neuron : pylgn.Neuron
+        neuron : Neuron
+        recompute_irf_ft : bool, optional
+            Recompute the impulse response's transform even if it is already set.
+
+        Raises
+        ------
+        ValueError
+            If no stimulus is set.
         """
         if self.stimulus is None or self.stimulus.ft is None:
             raise ValueError("Stimulus is not set. Use network.set_stimulus(stimulus).")
@@ -623,13 +635,17 @@ class Network:
 
     def compute_irf(self, neuron: "Neuron", recompute_ft: bool = False) -> None:
         """
-        Computes the impulse-response function of a neuron.
+        Compute a neuron's impulse response.
+
+        The impulse response is the response to a flash at one point in space and
+        time. The result, with shape (Nt, Nr, Nr), is stored in ``neuron.irf``.
 
         Parameters
         ----------
-        neuron : pylgn.Neuron
-        recompute_ft : bool
-            If True the Fourier transform is recalculated.
+        neuron : Neuron
+        recompute_ft : bool, optional
+            Recompute the Fourier transform even if it is already set, for
+            example after changing the network.
         """
         if not neuron.irf_ft_is_computed or recompute_ft:
             self.compute_irf_ft(neuron)
@@ -642,13 +658,22 @@ class Network:
 
     def compute_response(self, neuron: "Neuron", recompute_ft: bool = False) -> None:
         """
-        Computes the response of a neuron.
+        Compute a neuron's response to the stimulus.
+
+        The response, a rate in 1/s with shape (Nt, Nr, Nr), is stored in
+        ``neuron.response``. Negative rates of cortical cells are set to zero.
 
         Parameters
         ----------
-        neuron : pylgn.Neuron
-        recompute_ft : bool
-            If True the Fourier transform is recalculated.
+        neuron : Neuron
+        recompute_ft : bool, optional
+            Recompute the Fourier transforms even if they are already set, for
+            example after changing the stimulus.
+
+        Raises
+        ------
+        ValueError
+            If no stimulus is set.
         """
         if not neuron.response_ft_is_computed or recompute_ft:
             self.compute_response_ft(neuron, recompute_irf_ft=True)
@@ -666,9 +691,7 @@ class Network:
             neuron.response = neuron.response.clip(min=0 * neuron.unit)
 
     def clear(self) -> None:
-        """
-        Clears the neuron list.
-        """
+        """Remove all neurons from the network. The grid and stimulus stay."""
         self.neurons.clear()
 
 
@@ -679,12 +702,18 @@ class Stimulus:
     """
     A stimulus, as set by :meth:`Network.set_stimulus`.
 
+    Parameters
+    ----------
+    closure : callable
+        The stimulus, a function of ``t``, ``x`` and ``y``, or its Fourier
+        transform, a function of ``w``, ``kx`` and ``ky``.
+
     Attributes
     ----------
     closure : callable
-        The stimulus, or its Fourier transform
-    ft : numpy.ndarray or None
-        The Fourier transform of the stimulus on the integrator's grid
+        The stimulus, or its Fourier transform.
+    ft : ndarray or None
+        The Fourier transform of the stimulus on the grid.
     """
 
     def __init__(self, closure: StimulusFunction | StimulusFT) -> None:
@@ -706,41 +735,40 @@ class _Connection(TypedDict):
 
 class Neuron(ABC):
     """
-    Neuron base class.
+    The base class of the neuron populations.
+
+    A neuron object is a population: one neuron at each position of the grid.
+    Create populations with the ``create_*`` methods of :class:`Network`.
+
+    Parameters
+    ----------
+    background_response : quantity scalar
+        The rate without a stimulus. A plain number is in 1/s.
+    annotations : dict or None
+        Extra information to store in :attr:`annotations`.
 
     Attributes
     ----------
-    center_response
     background_response : quantity scalar
-         Background activity.
+        The rate without a stimulus.
     annotations : dict
-        Dictionary with various annotations on the Neuron object.
+        The neuron's kernel, connections and background rate, with any extra
+        information given, such as a label.
     connections : dict
-        Dictionary with connected neurons including the connectivity
-        kernel and weight.
-    response : quantity array
-         Spatiotemporal response
-    response_ft : quantity array
-         Fourier transformed response
-    irf : quantity array
-         Spatiotemporal impulse-response function
-    irf_ft : quantity array
-         Fourier transformed impulse-response function
+        The inputs to the neuron, by the class name of their source.
+    response : quantity array or None
+        The response, set by :meth:`Network.compute_response`.
+    response_ft : quantity array or None
+        The Fourier transform of the response.
+    irf : quantity array or None
+        The impulse response, set by :meth:`Network.compute_irf`.
+    irf_ft : quantity array or None
+        The Fourier transform of the impulse response.
     """
 
     def __init__(
         self, background_response: Scalar, annotations: Mapping[str, object] | None
     ) -> None:
-        """
-        Neuron constructor
-
-        Parameters
-        ----------
-        background_response : quantity scalar
-            Background activity.
-        annotations : dict
-            Dictionary with various annotations on the Neuron object.
-        """
         self.unit = 1.0 / pq.s
         self.background_response = (
             background_response
@@ -763,13 +791,11 @@ class Neuron(ABC):
 
     def annotate(self, annotations: Mapping[str, object]) -> None:
         """
-        Add annotations to a Neuron object.
+        Add information to :attr:`annotations`, such as a label.
 
         Parameters
         ----------
         annotations : dict
-            Dictionary containing annotations
-
         """
         self.annotations.update(annotations)
 
@@ -777,16 +803,23 @@ class Neuron(ABC):
         self, neuron: "Neuron", kernel: SpatiotemporalKernelFT, weight: float
     ) -> None:
         """
-        Add connection to another neuron.
+        Add an input from another population.
+
+        Usually called by :meth:`Network.connect`.
 
         Parameters
         ----------
-        neuron : pylgn.Neuron
-             Source neuron
-        kernel : functions
-                Connectivity kernel
+        neuron : Neuron
+            The population that sends the input.
+        kernel : callable
+            The connectivity kernel, a function of ``w``, ``kx`` and ``ky``.
         weight : float
-              Connectivity weight
+            The strength of the connection.
+
+        Raises
+        ------
+        TypeError
+            If this population can't receive input from ``neuron``.
         """
         self._check_if_connection_is_allowed(neuron)
         connection: _Connection = {"neuron": neuron, "kernel": kernel, "weight": weight}
@@ -804,20 +837,29 @@ class Neuron(ABC):
     @abstractmethod
     def evaluate_irf_ft(self, w: Values, kx: Values, ky: Values) -> Result:
         """
-        Evaluates the Fourier transform of
-        impulse-response function
+        Evaluate the Fourier transform of the impulse response.
+
+        Parameters
+        ----------
+        w : quantity array
+            Temporal angular frequencies.
+        kx, ky : quantity array
+            Spatial angular frequencies.
+
+        Returns
+        -------
+        ndarray
         """
 
     @property
     def center_response(self) -> QuantityArray:
         """
-        Response of neuron in the center of grid over time
+        The response over time of the neuron at the centre of the grid.
 
-        Returns
-        -------
-        out : quantity array
-            Response of neuron in the center of grid over time
-
+        Raises
+        ------
+        ValueError
+            If the response hasn't been computed.
         """
         if self.response is None:
             raise ValueError(
@@ -828,24 +870,29 @@ class Neuron(ABC):
 
 
 class DescriptiveNeuron(Neuron):
+    """
+    A population of neurons described by their impulse response alone.
+
+    The response is the stimulus filtered by the kernel. These neurons can't
+    receive input from other populations.
+
+    Parameters
+    ----------
+    background_response : quantity scalar
+        The rate without a stimulus. A plain number is in 1/s.
+    kernel : kernel
+        The impulse-response function: a function of ``w``, ``kx`` and ``ky``,
+        or a (spatial, temporal) pair of kernels.
+    annotations : dict, optional
+        Extra information to store in :attr:`Neuron.annotations`.
+    """
+
     def __init__(
         self,
         background_response: Scalar,
         kernel: Kernel | None,
         annotations: Mapping[str, object] | None = None,
     ) -> None:
-        """
-        Descriptive neuron constructor
-
-        Parameters
-        ----------
-        background_response : quantity scalar
-            Background activity.
-        kernel : function
-            Impulse-response function.
-        annotations : dict, optional
-            Dictionary with various annotations.
-        """
         super().__init__(background_response, annotations)
         if kernel is None:
             raise ValueError("A descriptive neuron needs a kernel")
@@ -855,10 +902,7 @@ class DescriptiveNeuron(Neuron):
         raise TypeError("Descriptive cells cannot receive connection")
 
     def evaluate_irf_ft(self, w: Values, kx: Values, ky: Values) -> Result:
-        """
-        Evaluates the Fourier transform of
-        impulse-response function
-        """
+        """Evaluate the Fourier transform of the impulse response: the kernel."""
         return self.kernel(w, kx, ky)
 
     def set_kernel(self, kernel: Kernel) -> None:
@@ -867,10 +911,9 @@ class DescriptiveNeuron(Neuron):
 
         Parameters
         ----------
-        kernel : func or tuple
-             Fourier transformed kernel/
-             tuple of Fourier transformed spatial
-             and temporal kernel
+        kernel : kernel
+            A function of ``w``, ``kx`` and ``ky``, or a (spatial, temporal)
+            pair of kernels in either order.
         """
         if isinstance(kernel, tuple):
             self.kernel = _unpack_kernel_tuple(kernel)
@@ -881,25 +924,30 @@ class DescriptiveNeuron(Neuron):
 
 
 class Ganglion(DescriptiveNeuron):
+    """
+    A population of retinal ganglion cells.
+
+    The response is the stimulus filtered by the kernel. Ganglion cells can't
+    receive input from other populations.
+
+    Parameters
+    ----------
+    background_response : quantity scalar
+        The rate without a stimulus. A plain number is in 1/s.
+    kernel : kernel or None
+        The impulse-response function: a function of ``w``, ``kx`` and ``ky``,
+        or a (spatial, temporal) pair of kernels. If None, a difference of
+        Gaussians in space and a biphasic function in time.
+    annotations : dict, optional
+        Extra information to store in :attr:`Neuron.annotations`.
+    """
+
     def __init__(
         self,
         background_response: Scalar,
         kernel: Kernel | None,
         annotations: Mapping[str, object] | None = None,
     ) -> None:
-        """
-        Ganglion constructor
-
-        Parameters
-        ----------
-        background_response : quantity scalar
-            Background activity.
-        kernel : function
-            Impulse-response function. If None, a spatial difference of Gaussians
-            and a temporal biphasic function are used.
-        annotations : dict, optional
-            Dictionary with various annotations.
-        """
         if kernel is None:
             kernel = (create_dog_ft(), create_biphasic_ft())
         super().__init__(background_response, kernel, annotations)
@@ -909,22 +957,25 @@ class Ganglion(DescriptiveNeuron):
 
 
 class Relay(Neuron):
+    """
+    A population of relay cells in the thalamus (dLGN).
+
+    Relay cells take input from ganglion cells, and feedback through cortical
+    cells that they send input to.
+
+    Parameters
+    ----------
+    background_response : quantity scalar
+        The rate without a stimulus. A plain number is in 1/s.
+    annotations : dict, optional
+        Extra information to store in :attr:`Neuron.annotations`.
+    """
+
     def __init__(
         self,
         background_response: Scalar,
         annotations: Mapping[str, object] | None = None,
     ) -> None:
-        """
-        Relay constructor
-
-        Parameters
-        ----------
-        background_response : quantity scalar
-            Background activity.
-
-        annotations : dict, optional
-            Dictionary with various annotations.
-        """
         super().__init__(background_response, annotations)
 
     def _check_if_connection_is_allowed(self, neuron: "Neuron") -> None:
@@ -936,8 +987,10 @@ class Relay(Neuron):
 
     def evaluate_irf_ft(self, w: Values, kx: Values, ky: Values) -> Result:
         """
-        Evaluates the Fourier transform of
-        impulse-response function
+        Evaluate the Fourier transform of the impulse response.
+
+        The retinal input, divided by one minus the gain of the loop through
+        cortex.
         """
         retinal_input = 0
         cortical_input = 0
@@ -960,28 +1013,32 @@ class Relay(Neuron):
 
 
 class Cortical(Neuron):
+    """
+    A population of cortical cells.
+
+    Cortical cells take input from one relay population, and can send feedback
+    to it. Negative rates in their response are set to zero.
+
+    Parameters
+    ----------
+    background_response : quantity scalar
+        The rate without a stimulus. A plain number is in 1/s.
+    annotations : dict, optional
+        Extra information to store in :attr:`Neuron.annotations`.
+    """
+
     def __init__(
         self,
         background_response: Scalar,
         annotations: Mapping[str, object] | None = None,
     ) -> None:
-        """
-        Cortical constructor
-
-        Parameters
-        ----------
-        background_response : quantity scalar
-            Background activity.
-
-        annotations : dict, optional
-            Dictionary with various annotations.
-        """
         super().__init__(background_response, annotations)
 
     def evaluate_irf_ft(self, w: Values, kx: Values, ky: Values) -> Result:
         """
-        Evaluates the Fourier transform of
-        impulse-response function
+        Evaluate the Fourier transform of the impulse response.
+
+        The sum of the relay inputs, each filtered by its connection kernel.
         """
         thalamic_input = 0
         for c in self.connections["Relay"]:

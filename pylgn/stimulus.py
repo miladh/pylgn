@@ -510,7 +510,7 @@ def create_natural_movie(filename):
         """
         from PIL import Image
         im = Image.open(filename)
-        duration = im.info["duration"]*pq.ms if im.info["duration"] is not 0 else 30*pq.ms
+        duration = im.info["duration"]*pq.ms if im.info["duration"] != 0 else 30*pq.ms
 
         Nt = t.shape[0]
         Nx = x.shape[2]

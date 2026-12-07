@@ -1,6 +1,16 @@
+from collections.abc import Sequence
+from typing import Literal
+
 import matplotlib.pyplot as plt
 import numpy as np
+import numpy.typing as npt
+import quantities as pq
 from matplotlib import animation, colors
+from matplotlib.axes import Axes
+from matplotlib.figure import Figure
+from matplotlib.typing import ColorType, LineStyleType
+
+from ._typing import QuantityArray
 
 
 class MidpointNormalize(colors.Normalize):
@@ -8,7 +18,13 @@ class MidpointNormalize(colors.Normalize):
     https://matplotlib.org/gallery/userdemo/colormap_normalizations.html
     """
 
-    def __init__(self, vmin=None, vmax=None, midpoint=None, clip=False):
+    def __init__(
+        self,
+        vmin: float | None = None,
+        vmax: float | None = None,
+        midpoint: float | None = None,
+        clip: bool = False,
+    ) -> None:
         self.midpoint = midpoint
         colors.Normalize.__init__(self, vmin, vmax, clip)
 
@@ -19,16 +35,16 @@ class MidpointNormalize(colors.Normalize):
 
 
 def raster_plot(
-    data,
-    xlabel="Time",
-    ylabel="Neuron",
-    orientation="horizontal",
-    lineoffsets=1,
-    linelengths=0.5,
-    linewidths=None,
-    colors=None,
-    linestyles="solid",
-):
+    data: npt.ArrayLike | Sequence[npt.ArrayLike],
+    xlabel: str = "Time",
+    ylabel: str = "Neuron",
+    orientation: Literal["horizontal", "vertical"] = "horizontal",
+    lineoffsets: float | Sequence[float] = 1,
+    linelengths: float | Sequence[float] = 0.5,
+    linewidths: float | Sequence[float] | None = None,
+    colors: ColorType | Sequence[ColorType] | None = None,
+    linestyles: LineStyleType | Sequence[LineStyleType] = "solid",
+) -> tuple[Figure, Axes]:
     """
     Raster plot
 
@@ -73,16 +89,16 @@ def raster_plot(
 
 
 def animate_cube(
-    cube,
-    title=None,
-    dt=None,
-    vmin=None,
-    vmax=None,
-    cmap="RdBu_r",
-    save_anim=False,
-    filename="anim.mp4",
-    writer="ffmpeg",
-):
+    cube: np.ndarray,
+    title: str | None = None,
+    dt: pq.Quantity | None = None,
+    vmin: float | None = None,
+    vmax: float | None = None,
+    cmap: str = "RdBu_r",
+    save_anim: bool = False,
+    filename: str = "anim.mp4",
+    writer: str = "ffmpeg",
+) -> animation.FuncAnimation:
     """
     Animates 3d array
 
@@ -154,17 +170,17 @@ def animate_cube(
 
 
 def animate_spike_activity(
-    data,
-    times,
-    positions,
-    title=None,
-    marker="o",
-    marker_size=10,
-    marker_color="C0",
-    save_anim=False,
-    filename="anim.mp4",
-    writer="ffmpeg",
-):
+    data: np.ndarray,
+    times: QuantityArray,
+    positions: QuantityArray,
+    title: str | None = None,
+    marker: str = "o",
+    marker_size: float = 10,
+    marker_color: ColorType = "C0",
+    save_anim: bool = False,
+    filename: str = "anim.mp4",
+    writer: str = "ffmpeg",
+) -> animation.FuncAnimation:
     """
     Animates spike activity
 

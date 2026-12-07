@@ -3,7 +3,6 @@
 from typing import Any, Protocol
 
 import numpy as np
-import numpy.typing as npt
 
 #: A plain number, taken to be in the default unit, or a quantity with its own unit.
 #: Not type-checked: NumPy's types lose track of quantities (an element of
@@ -15,12 +14,16 @@ type Scalar = Any
 #: types drop the units in arithmetic, so no static type fits both ways it's used.
 type QuantityArray = Any
 
-#: Where a kernel or stimulus is evaluated: one value, or a list or array of values
-#: or quantities
-type Values = npt.ArrayLike
+#: Where a kernel or stimulus is evaluated: pyLGN passes arrays of quantities from the
+#: integrator's grids, such as spatial frequencies in 1/deg. Not type-checked, so a
+#: kernel you write can annotate its parameters as ``np.ndarray``, ``pq.Quantity`` or
+#: whatever it needs. A stricter type here would reject those annotations.
+type Values = Any
 
-#: What a kernel or stimulus returns: a NumPy scalar for one value, else an array
-type Result = np.ndarray | np.number
+#: What a kernel or stimulus returns: usually an array, or a NumPy scalar for one value.
+#: The ``Any`` lets your kernel return a plain number, and lets you use a result as an
+#: array without first checking which of the two it is.
+type Result = np.ndarray | Any
 
 
 class SpatialKernelFT(Protocol):

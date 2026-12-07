@@ -733,7 +733,7 @@ class Neuron(ABC):
         pass
 
     @abstractmethod
-    def evaluate_irf_ft(self, w: Values, kx: Values, ky: Values) -> Result | float:
+    def evaluate_irf_ft(self, w: Values, kx: Values, ky: Values) -> Result:
         """
         Evaluates the Fourier transform of
         impulse-response function
@@ -785,7 +785,7 @@ class DescriptiveNeuron(Neuron):
     def _check_if_connection_is_allowed(self, neuron: "Neuron") -> None:
         raise TypeError("Descriptive cells cannot receive connection")
 
-    def evaluate_irf_ft(self, w: Values, kx: Values, ky: Values) -> Result | float:
+    def evaluate_irf_ft(self, w: Values, kx: Values, ky: Values) -> Result:
         """
         Evaluates the Fourier transform of
         impulse-response function
@@ -842,7 +842,7 @@ class Ganglion(Neuron):
     def _check_if_connection_is_allowed(self, neuron: "Neuron") -> None:
         raise TypeError("Ganglion cells cannot receive connection")
 
-    def evaluate_irf_ft(self, w: Values, kx: Values, ky: Values) -> Result | float:
+    def evaluate_irf_ft(self, w: Values, kx: Values, ky: Values) -> Result:
         """
         Evaluates the Fourier transform of
         impulse-response function
@@ -889,7 +889,7 @@ class Relay(Neuron):
         if not isinstance(neuron, (Ganglion, Cortical)):
             raise TypeError("Unsupported connection to relay cell: ", type(neuron))
 
-    def evaluate_irf_ft(self, w: Values, kx: Values, ky: Values) -> Result | float:
+    def evaluate_irf_ft(self, w: Values, kx: Values, ky: Values) -> Result:
         """
         Evaluates the Fourier transform of
         impulse-response function
@@ -931,7 +931,7 @@ class Cortical(Neuron):
         """
         Neuron.__init__(self, background_response, annotations)
 
-    def evaluate_irf_ft(self, w: Values, kx: Values, ky: Values) -> Result | float:
+    def evaluate_irf_ft(self, w: Values, kx: Values, ky: Values) -> Result:
         """
         Evaluates the Fourier transform of
         impulse-response function

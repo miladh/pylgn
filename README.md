@@ -53,11 +53,11 @@ pylgn.plot.animate_cube(
 )
 ```
 
-Run it from the [examples](examples) folder, where the image is. The image is a "cameraman" photo by Lav Varshney, released as CC0 and taken from [scikit-image](https://scikit-image.org).
+Run it from the [examples](https://github.com/miladh/pylgn/tree/dev/examples) folder, where the image is. The image is a "cameraman" photo by Lav Varshney, released as CC0 and taken from [scikit-image](https://scikit-image.org).
 
 The resulting response is shown below:
 <p align="center">
-  <img width="384" height="288" src="docs/images/natural_scene.gif">
+  <img width="384" height="288" src="https://raw.githubusercontent.com/miladh/pylgn/dev/docs/images/natural_scene.gif">
 </p>
 
 
@@ -90,7 +90,7 @@ pyLGN has the following dependencies:
 
 ### Development
 
-The repo has a [devcontainer](.devcontainer) with everything set up. Without it, install [uv](https://docs.astral.sh/uv/) and run:
+The repo has a [devcontainer](https://github.com/miladh/pylgn/tree/dev/.devcontainer) with everything set up. Without it, install [uv](https://docs.astral.sh/uv/) and run:
 
     uv sync              # create .venv with pylgn and the dev tools
     uv run pytest        # run the tests

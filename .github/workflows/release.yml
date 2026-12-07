@@ -1,5 +1,5 @@
 # Releases pyLGN when a new version in pyproject.toml reaches main:
-# tags the commit vX.Y, creates a GitHub Release, then publishes to PyPI.
+# tags the commit vX.Y.Z, creates a GitHub Release, then publishes to PyPI.
 name: Release
 
 on:
@@ -59,16 +59,21 @@ jobs:
         if: steps.version.outputs.is-new == 'true'
         run: uv build
 
-      # Install each package on its own, outside the project, and check its version.
+      # Install each package on its own, outside the project, check its version
+      # and run the tests it ships, so what's tested is exactly what's released.
       # -I: import the installed package, not the pylgn/ folder in the checkout
-      - name: Smoke-test the packages
+      - name: Test the packages
         if: steps.version.outputs.is-new == 'true'
         env:
           VERSION: ${{ steps.version.outputs.version }}
         run: |
           for package in dist/*.whl dist/*.tar.gz; do
-            uv run --isolated --no-project --with "$package" -- \
+            echo "::group::$package"
+            uv run --isolated --no-project --with "$package" --with pytest -- \
               python -I -c 'import sys, pylgn; assert pylgn.__version__ == sys.argv[1], pylgn.__version__' "$VERSION"
+            uv run --isolated --no-project --with "$package" --with pytest -- \
+              python -I -m pytest --pyargs pylgn.tests
+            echo "::endgroup::"
           done
 
       - name: Tag and create the GitHub Release

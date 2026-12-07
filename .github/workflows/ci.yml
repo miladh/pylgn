@@ -21,11 +21,12 @@ jobs:
       fail-fast: false
       matrix:
         python-version: ["3.12", "3.13", "3.14"]
-    env:
-      UV_PYTHON: ${{ matrix.python-version }}
     steps:
       - uses: actions/checkout@v5
+      # python-version also gives each job its own cache key
       - uses: astral-sh/setup-uv@v7
+        with:
+          python-version: ${{ matrix.python-version }}
       # --locked fails if uv.lock is out of date with pyproject.toml
       - run: uv sync --locked
       - run: uv run pytest
@@ -36,6 +37,8 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - uses: astral-sh/setup-uv@v7
+        with:
+          cache-suffix: docs
       # -W: any Sphinx warning fails the build
       - run: uv run --locked --group docs sphinx-build -W --keep-going -b html docs/source docs/build/html
       - run: uv run --locked --group docs sphinx-build -W --keep-going -b doctest docs/source docs/build/doctest

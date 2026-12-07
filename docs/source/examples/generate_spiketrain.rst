@@ -13,14 +13,14 @@ The calculated rates can be converted to spikes via a nonstationary Poisson proc
 
 .. literalinclude:: ../../../examples/generate_spiketrain.py
     :language: python
-    :start-at: import pylgn.tools as tls
+    :start-at: # apply static nonlinearity
     :end-at: spike_trains = tls.generate_spike_train
 
 In the animation below the generated spikes at each location are shown as dots:
 
 .. literalinclude:: ../../../examples/generate_spiketrain.py
     :language: python
-    :start-at: pylgn.plot.animate_spike_activity(
+    :start-at: anim = pylgn.plot.animate_spike_activity(
     :end-at: )
 
 .. figure:: ../../images/generate_spiketrain.gif

@@ -9,8 +9,14 @@ import pylgn
 matplotlib.use("Agg")  # draw without a display
 
 
-# animate_cube calls plt.show(), which Agg can only warn about
-@pytest.mark.filterwarnings("ignore:FigureCanvasAgg is non-interactive")
+@pytest.fixture(autouse=True)
+def close_figures(monkeypatch):
+    # The plot functions leave showing to the caller
+    monkeypatch.setattr(plt, "show", lambda *args, **kwargs: pytest.fail("plt.show"))
+    yield
+    plt.close("all")
+
+
 def test_animate_cube_renders_every_frame(tmp_path):
     cube = np.random.default_rng(0).normal(size=(3, 8, 8)) / pq.s
     gif = tmp_path / "cube.gif"
@@ -28,7 +34,6 @@ def test_animate_cube_renders_every_frame(tmp_path):
     assert gif.stat().st_size > 0
 
 
-@pytest.mark.filterwarnings("ignore:FigureCanvasAgg is non-interactive")
 def test_animate_cube_keeps_zero_limits(tmp_path):
     cube = np.linspace(-1, 1, 2 * 4 * 4).reshape(2, 4, 4)
 
@@ -39,7 +44,6 @@ def test_animate_cube_keeps_zero_limits(tmp_path):
     assert (norm.vmin, norm.vmax) == (0.0, 0.5)
 
 
-@pytest.mark.filterwarnings("ignore:FigureCanvasAgg is non-interactive")
 def test_raster_plot_takes_spike_trains_of_different_lengths():
     spike_trains = [np.array([1.0, 2.0, 3.0]) * pq.ms, np.array([2.5]) * pq.ms]
 
@@ -48,7 +52,6 @@ def test_raster_plot_takes_spike_trains_of_different_lengths():
     assert len(ax.collections) == 2
 
 
-@pytest.mark.filterwarnings("ignore:FigureCanvasAgg is non-interactive")
 def test_animate_spike_activity_renders_every_frame(tmp_path):
     spike_trains = np.empty((3, 3), dtype=object)
     for index in np.ndindex(spike_trains.shape):
@@ -66,3 +69,15 @@ def test_animate_spike_activity_renders_every_frame(tmp_path):
     )
 
     assert gif.stat().st_size > 0
+
+
+def test_plots_draw_on_the_given_axes(tmp_path):
+    fig, (ax_raster, ax_cube) = plt.subplots(1, 2)
+
+    returned_fig, returned_ax = pylgn.plot.raster_plot([[1.0, 2.0]], ax=ax_raster)
+    anim = pylgn.plot.animate_cube(np.zeros((2, 4, 4)), ax=ax_cube)
+    anim.save(str(tmp_path / "cube.gif"), writer="pillow")
+
+    assert (returned_fig, returned_ax) == (fig, ax_raster)
+    assert len(ax_raster.collections) == 1
+    assert len(ax_cube.images) == 1

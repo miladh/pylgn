@@ -10,6 +10,19 @@ readme = "README.md"
 license = "GPL-3.0-only"
 license-files = ["LICENSE"]
 authors = [{ name = "Milad H. Mobarhan" }]
+keywords = ["neuroscience", "visual system", "retina", "LGN", "thalamus", "visual cortex", "simulation"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Science/Research",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
+    "Topic :: Scientific/Engineering :: Bio-Informatics",
+    "Typing :: Typed",
+]
 requires-python = ">=3.12"
 # The oldest versions that work, tested by the "Lowest versions" CI job
 dependencies = [
@@ -35,11 +48,18 @@ docs = [
 [project.urls]
 Documentation = "https://pylgn.readthedocs.io"
 Source = "https://github.com/miladh/pylgn"
+Issues = "https://github.com/miladh/pylgn/issues"
+Changelog = "https://github.com/miladh/pylgn/releases"
 Paper = "https://doi.org/10.1371/journal.pcbi.1006156"
 
 # The code is in pylgn/, not in cinpla_pylgn/ as the package name would suggest
 [tool.hatch.build.targets.wheel]
 packages = ["pylgn"]
+
+# The source distribution has the code with its tests, and the examples.
+# README.md, LICENSE and pyproject.toml are always included.
+[tool.hatch.build.targets.sdist]
+include = ["/pylgn", "/examples"]
 
 # Coverage of the library code by the tests: uv run coverage run -m pytest
 [tool.coverage.run]

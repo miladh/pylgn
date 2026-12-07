@@ -46,3 +46,23 @@ def test_raster_plot_takes_spike_trains_of_different_lengths():
     _, ax = pylgn.plot.raster_plot(spike_trains)
 
     assert len(ax.collections) == 2
+
+
+@pytest.mark.filterwarnings("ignore:FigureCanvasAgg is non-interactive")
+def test_animate_spike_activity_renders_every_frame(tmp_path):
+    spike_trains = np.empty((3, 3), dtype=object)
+    for index in np.ndindex(spike_trains.shape):
+        spike_trains[index] = np.array([1.0, 2.0]) * pq.ms
+    gif = tmp_path / "spikes.gif"
+
+    pylgn.plot.animate_spike_activity(
+        spike_trains,
+        times=np.arange(4) * pq.ms,
+        positions=np.arange(3) * pq.deg,
+        title="spikes",
+        save_anim=True,
+        filename=str(gif),
+        writer="pillow",
+    )
+
+    assert gif.stat().st_size > 0

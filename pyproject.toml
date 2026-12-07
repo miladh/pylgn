@@ -71,7 +71,7 @@ branch = true
 show_missing = true
 skip_covered = true
 # CI fails below this. Raise it as tests are added.
-fail_under = 78
+fail_under = 90
 
 [tool.ty.rules]
 # A "# ty: ignore" must name the rule it silences, so it can't hide other errors

@@ -1,4 +1,5 @@
 import numpy as np
+import pytest
 import quantities as pq
 
 from pylgn.helper import (
@@ -51,11 +52,12 @@ def test_kronecker_delta():
 
 def test_first_kind_bessel():
     assert first_kind_bessel(0.0) == 0
-    assert first_kind_bessel(0.1) - 0.049937526036241998 < 1e-12
-    assert first_kind_bessel(5.0) + 0.32757913759146522 < 1e-12
-    assert first_kind_bessel(7.01558666981562) < 1e-12
-    assert first_kind_bessel(-7.01558666981562) < 1e-12
-    assert first_kind_bessel(3.83170597020751) < 1e-12
+    assert first_kind_bessel(0.1) == pytest.approx(0.049937526036241998, abs=1e-12)
+    assert first_kind_bessel(5.0) == pytest.approx(-0.32757913759146522, abs=1e-12)
+    # Zeros of J1
+    assert first_kind_bessel(7.01558666981562) == pytest.approx(0, abs=1e-12)
+    assert first_kind_bessel(-7.01558666981562) == pytest.approx(0, abs=1e-12)
+    assert first_kind_bessel(3.83170597020751) == pytest.approx(0, abs=1e-12)
 
 
 def test_find_nearest():

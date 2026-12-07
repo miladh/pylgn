@@ -71,42 +71,29 @@ def test_core():
     network.connect(cortical, relay, (Krc_r, Krc_t))
     network.connect(relay, cortical, (Kcr_r, Kcr_t))
 
-    print(ganglion.annotations["kernel"], "\n")
-
     # create stimulus
     stimulus = pylgn.stimulus.create_flashing_spot_ft(
         patch_diameter=4 * pq.deg, contrast=4, delay=4 * pq.ms, duration=20 * pq.ms
     )
-    network.set_stimulus(stimulus, compute_fft=False)
-    # network.set_stimulus(stimulus)
+    network.set_stimulus(stimulus)
 
-    # print(pylgn.closure_params(stimulus))
-    #
-    # # compute
-    # network.compute_irf(relay)
+    # compute
     network.compute_response(relay)
-    # network.compute_response(ganglion)
-    #
-    # # write
-    # print("shape cube: ", relay.irf_ft.shape)
-    # print("Unit irf:", relay.irf.units)
-    # # print("Units irf_ft: ", relay.irf_ft.units)
-    # print("Units resp: ", relay.response.units)
+    response = relay.response
+    assert response.shape == (2**10, 2**7, 2**7)
+    assert response.dimensionality == (1 / pq.s).dimensionality
+    assert np.isfinite(response).all()
 
-    # visualize
-    # import matplotlib.pyplot as plt
-    # # import matplotlib.animation as animation
-    # # plt.imshow(relay.irf[0, :, :].real)
-    #
-    # plt.figure()
-    # # plt.plot(integrator.times, relay.response[:, 64, 64])
-    # w_g = w_g.rescale(pq.Hz) * integrator.times/integrator.times.max()
-    # plt.plot(w_g/2./np.pi, relay.response[:, 64, 64])
-    # plt.show()
-    # pylgn.plot.animate_cube(relay.response)
+    # The centre is at its background rate before the spot and long after it,
+    # and the spot drives it well above that within the first 100 ms
+    centre = response[:, 64, 64].rescale(1 / pq.s).magnitude
+    assert centre[0] == pytest.approx(2.0, abs=1e-2)
+    assert centre[-1] == pytest.approx(2.0, abs=1e-2)
+    assert centre[:20].max() > 10
 
     # clear network
     network.clear()
+    assert network.neurons == []
 
 
 def test_compute_response_without_stimulus():

@@ -2,7 +2,12 @@ import numpy as np
 import pytest
 import quantities as pq
 
-from pylgn.tools import *
+from pylgn.tools import (
+    generate_spike_train,
+    heaviside_nonlinearity,
+    nonstationary_poisson,
+    scale_rates,
+)
 
 
 def test_heaviside_nonlinearity():
@@ -43,5 +48,30 @@ def test_scale_rates():
     with pytest.raises(ValueError):
         scale_rates(rates, -15 * pq.Hz)
 
-    with pytest.raises(ValueError):
-        scale_rates(rates, -15 * pq.Hz)
+
+def test_nonstationary_poisson_follows_the_rate():
+    times = np.arange(1000) * pq.ms
+    rate = np.where(times < 500 * pq.ms, 100.0, 0.0) * pq.Hz
+
+    spikes = nonstationary_poisson(times, rate)
+
+    # About 50 spikes are expected, all while the rate is above zero
+    assert 20 < len(spikes) < 80
+    assert (np.diff(spikes) >= 0).all()
+    assert (spikes >= 0).all()
+    assert (spikes < 500).all()
+
+
+def test_generate_spike_train_gives_one_train_per_neuron():
+    times = np.arange(200) * pq.ms
+    # Only the first neuron fires
+    rates = np.zeros((200, 2, 3))
+    rates[:, 0, 0] = 200
+    rates = rates * pq.Hz
+
+    spike_trains = generate_spike_train(rates, times)
+
+    assert spike_trains.shape == (2, 3)
+    assert spike_trains[0, 0].units == pq.ms
+    assert len(spike_trains[0, 0]) > 0
+    assert all(len(train) == 0 for train in spike_trains.flatten()[1:])

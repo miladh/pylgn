@@ -633,3 +633,34 @@ def test_sign_warning_points_at_the_caller():
         pylgn.stimulus.create_fullfield_grating(wavenumber=-1)
 
     assert record[0].filename == __file__
+
+
+def test_natural_movie_shows_each_frame_for_its_duration(tmp_path):
+    # Frame k is blank except for a bright pixel in column k, and lasts 10 ms
+    path = tmp_path / "movie.gif"
+    frames = []
+    for k in range(3):
+        pixels = np.zeros((4, 4), dtype=np.uint8)
+        pixels[0, k] = 255
+        frames.append(Image.fromarray(pixels))
+    frames[0].save(path, save_all=True, append_images=frames[1:], duration=10)
+    integrator = pylgn.Integrator(nt=3, nr=2, dt=5 * pq.ms, dr=1 * pq.deg)
+    t, y, x = integrator.meshgrid()
+
+    stim = pylgn.stimulus.create_natural_movie(str(path))(t, x, y)
+
+    # At 0, 5, ..., 35 ms: frames 0, 0, 1, 1, 2, 2, then blank after the movie
+    shown = [int(np.argmax(frame[::-1].max(axis=0))) for frame in stim[:6]]
+    assert shown == [0, 0, 1, 1, 2, 2]
+    assert (stim[6:] == 0).all()
+
+
+def test_natural_movie_frame_without_contrast_is_blank(tmp_path):
+    path = tmp_path / "gray.gif"
+    Image.new("L", (4, 4), color=128).save(path)
+    integrator = pylgn.Integrator(nt=1, nr=2, dt=10 * pq.ms, dr=1 * pq.deg)
+    t, y, x = integrator.meshgrid()
+
+    stim = pylgn.stimulus.create_natural_movie(str(path))(t, x, y)
+
+    assert (stim == 0).all()

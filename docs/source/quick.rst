@@ -149,7 +149,7 @@ In this example we use frequencies from these arrays:
           network.set_stimulus(stimulus)
 
 .. note::
-    If you wish to use frequencies that does not exist in the grid, numerical integration can be used. In such cases the inverse Fourier transform of the stimulus must be given. Then :code:`network.set_stimulus(stimulus, compute_fft=True)` method can be used to set the stimulus.
+    If you wish to use frequencies that don't exist in the grid, numerical integration can be used. In that case, give the stimulus itself, a function of ``t``, ``x`` and ``y``, instead of its Fourier transform. :code:`network.set_stimulus(stimulus)` sees this from the argument names and computes the Fourier transform numerically.
 
 
 

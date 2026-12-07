@@ -26,7 +26,7 @@ class MidpointNormalize(colors.Normalize):
         clip: bool = False,
     ) -> None:
         self.midpoint = midpoint
-        colors.Normalize.__init__(self, vmin, vmax, clip)
+        super().__init__(vmin, vmax, clip)
 
     def __call__(self, value, clip=None):
         if self.vmin is None or self.vmax is None or self.midpoint is None:
@@ -128,7 +128,7 @@ def animate_cube(
     fig = plt.figure()
     vmin = cube.min() if vmin is None else vmin
     vmax = cube.max() if vmax is None else vmax
-    plt.title("") if title is None else plt.title(title)
+    plt.title("" if title is None else title)
 
     def init():
         im.set_data(cube[0, :, :])
@@ -137,9 +137,10 @@ def animate_cube(
 
     def animate(j):
         im.set_data(cube[j, :, :])
-        ttl.set_text("Frame = " + str(j)) if dt is None else ttl.set_text(
-            f"Time = {round(j * dt.magnitude, 2)} {dt.dimensionality}"
-        )
+        if dt is None:
+            ttl.set_text(f"Frame = {j}")
+        else:
+            ttl.set_text(f"Time = {round(j * dt.magnitude, 2)} {dt.dimensionality}")
         return im, ttl
 
     ttl = plt.suptitle("")
@@ -217,7 +218,7 @@ def animate_spike_activity(
     fig, ax = plt.subplots(1)
     ax.set_xlabel("x (deg)")
     ax.set_ylabel("y (deg)")
-    plt.title("") if title is None else plt.title(title)
+    plt.title("" if title is None else title)
 
     Nx, Ny = data.shape
     cube = np.zeros([times.shape[0], Nx, Ny])

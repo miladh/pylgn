@@ -53,7 +53,7 @@ def nonstationary_poisson(times: QuantityArray, rate: QuantityArray) -> np.ndarr
     """
     Non-stationary Poisson process
 
-    Implemented by Alexander Stasik (a.j.stasik@fys.uio.no)
+    Implemented by Alexander Stasik.
     """
     n_exp = (rate.max() * (times.max() - times.min())).simplified
     t_events = np.sort(

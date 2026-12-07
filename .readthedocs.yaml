@@ -1,0 +1,20 @@
+# Read the Docs builds https://pylgn.readthedocs.io from this file on every push.
+version: 2
+
+build:
+  os: ubuntu-lts-latest
+  tools:
+    python: "3.14"
+
+python:
+  install:
+    # Runs `uv sync --group docs`, with the versions pinned in uv.lock
+    - method: uv
+      command: sync
+      groups:
+        - docs
+
+sphinx:
+  configuration: docs/source/conf.py
+  # Same as CI's -W: a Sphinx warning fails the build
+  fail_on_warning: true

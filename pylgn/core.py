@@ -1,5 +1,6 @@
 from abc import ABC, abstractmethod
 from collections import defaultdict
+from types import FunctionType
 from typing import Any
 
 import numpy as np
@@ -23,7 +24,9 @@ def _unpack_kernel_tuple(kernel) -> SpatiotemporalKernelFT:
     if not isinstance(kernel, tuple):
         raise TypeError("kernel is not a tuple", type(kernel))
 
-    if "w" in str(signature(kernel[0])):
+    # Only a parameter named exactly "w" marks the temporal kernel; a spatial
+    # kernel may have other parameters, such as width
+    if "w" in signature(kernel[0]).parameters:
         temporal, spatial = kernel[0], kernel[1]
         spatiotemporal_kernel = lambda w, kx, ky: temporal(w) * spatial(kx, ky)
     else:
@@ -50,6 +53,11 @@ def closure_params(closure) -> dict[str, Any]:
     """
     attrs = {}
 
+    # Only functions have captured variables. A kernel can also be another
+    # callable, such as a class instance or a functools.partial.
+    if not isinstance(closure, FunctionType):
+        return attrs
+
     # A function that captures no variables has no __closure__
     for cell_name, cell in zip(closure.__code__.co_freevars, closure.__closure__ or ()):
         cell_contents = cell.cell_contents
@@ -60,7 +68,11 @@ def closure_params(closure) -> dict[str, Any]:
             attrs["type"] = closure.__qualname__.split(".")[0]
         else:
             attrs[cell_name] = closure_params(cell_contents)
-            attrs[cell_name]["type"] = cell_contents.__qualname__.split(".")[0]
+            # A class instance or a functools.partial has no __qualname__ of its own
+            name = getattr(
+                cell_contents, "__qualname__", type(cell_contents).__qualname__
+            )
+            attrs[cell_name]["type"] = name.split(".")[0]
 
     return attrs
 

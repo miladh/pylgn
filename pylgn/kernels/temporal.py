@@ -5,12 +5,13 @@ Each function returns a kernel of the angular frequency ``w``. Pair it with a
 spatial kernel to make a neuron's impulse-response function or a connection
 kernel, such as ``(spatial.create_gauss_ft(), create_delta_ft())``.
 
-Give times as quantities in the integrator's time unit, such as ``pq.ms``.
+Give times as quantities, such as ``20 * pq.ms``, or as plain numbers in ms.
 """
 
 import numpy as np
 import quantities as pq
 
+from ..helper import in_grid_units
 from ..typing import Scalar, TemporalKernelFT
 
 
@@ -33,7 +34,7 @@ def create_delta_ft(delay: Scalar = 0 * pq.ms) -> TemporalKernelFT:
 
     def evaluate(w):
         """Evaluate the delta kernel's Fourier transform at ``w``."""
-        return np.exp(1j * delay * w)
+        return np.exp(1j * in_grid_units(delay, pq.ms, w) * w)
 
     return evaluate
 
@@ -73,15 +74,15 @@ def create_biphasic_ft(
 
     def evaluate(w):
         """Evaluate the biphasic kernel's Fourier transform at ``w``."""
-        factor = np.pi * phase / (np.pi**2 - phase**2 * w**2)
-        exp_term = np.exp(1j * phase * w)
+        duration = in_grid_units(phase, pq.ms, w)
+        start = in_grid_units(delay, pq.ms, w)
+        factor = np.pi * duration / (np.pi**2 - duration**2 * w**2)
+        exp_term = np.exp(1j * duration * w)
         term1 = 1.0 + (1.0 - damping) * exp_term
-        term2 = damping * np.exp(1j * phase * 2.0 * w)
-
-        factor = (
-            factor.magnitude if isinstance(factor, pq.Quantity) else factor
-        )  # TODO: hack
-        return factor * np.exp(1j * delay * w) * (term1 - term2)
+        term2 = damping * np.exp(1j * duration * 2.0 * w)
+        # A plain number, in the grid's time unit, as the inverse transform expects
+        factor = factor.magnitude if isinstance(factor, pq.Quantity) else factor
+        return factor * np.exp(1j * start * w) * (term1 - term2)
 
     return evaluate
 
@@ -108,6 +109,7 @@ def create_exp_decay_ft(tau: Scalar, delay: Scalar) -> TemporalKernelFT:
 
     def evaluate(w):
         """Evaluate the exponential decay's Fourier transform at ``w``."""
-        return np.exp(1j * w * delay) / (1 - 1j * w * tau)
+        start, time_constant = (in_grid_units(p, pq.ms, w) for p in (delay, tau))
+        return np.exp(1j * w * start) / (1 - 1j * w * time_constant)
 
     return evaluate

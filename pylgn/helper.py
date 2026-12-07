@@ -5,7 +5,7 @@ from typing import Any
 import numpy as np
 import quantities as pq
 
-from .typing import Result
+from .typing import Result, Scalar
 
 #: Tolerance for treating two floats as equal
 epsilon = 1e-12
@@ -46,3 +46,18 @@ def confluent_hypergeometric(a: float, b: float, x: float | np.ndarray) -> Resul
 
     x = x.magnitude if isinstance(x, pq.Quantity) else x
     return hyp1f1(a, b, x)
+
+
+def in_grid_units(value: Scalar, unit: pq.Quantity, grid: Any) -> Any:
+    """
+    Express a kernel parameter in the units that ``grid`` is the inverse of.
+
+    Then the parameter times the grid is a plain number, whatever units each was
+    given in. A plain-number ``value`` is taken to be in ``unit``. If ``grid`` has
+    no units, ``value`` is returned as it is.
+    """
+    if not isinstance(grid, pq.Quantity):
+        return value
+    if not isinstance(value, pq.Quantity):
+        value = value * unit
+    return value.rescale(1 / grid.units)

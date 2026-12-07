@@ -1,3 +1,8 @@
+import numpy as np
+import pytest
+import quantities as pq
+
+import pylgn
 import pylgn.kernels.spatial as spl
 import pylgn.kernels.temporal as tpl
 
@@ -232,3 +237,53 @@ def test_tpl_delta_ft():
 
     delta_ft = tpl.create_delta_ft(delay=0.0)
     assert delta_ft(w=0) == complex(1.0, 0)
+
+
+def _values(x):
+    return np.asarray(x.magnitude if isinstance(x, pq.Quantity) else x)
+
+
+@pytest.mark.parametrize(
+    ("expected", "given"),
+    [
+        (spl.create_delta_ft(shift_x=0.3 * pq.deg), spl.create_delta_ft(shift_x=0.3)),
+        (
+            spl.create_delta_ft(shift_y=0.3 * pq.deg),
+            spl.create_delta_ft(shift_y=18 * pq.arcmin),
+        ),
+        (
+            spl.create_gauss_ft(a=0.62 * pq.deg, dx=0.1 * pq.deg),
+            spl.create_gauss_ft(a=0.62, dx=6 * pq.arcmin),
+        ),
+        (spl.create_dog_ft(), spl.create_dog_ft(a=0.62, b=1.26)),
+    ],
+    ids=["delta-plain", "delta-arcmin", "gauss", "dog-plain"],
+)
+def test_spatial_kernels_take_plain_numbers_and_other_units(expected, given):
+    _, ky, kx = pylgn.Integrator(
+        nt=1, nr=5, dt=1 * pq.ms, dr=0.1 * pq.deg
+    ).freq_meshgrid()
+
+    assert np.allclose(_values(given(kx, ky)), _values(expected(kx, ky)))
+
+
+@pytest.mark.parametrize(
+    ("expected", "given"),
+    [
+        (tpl.create_delta_ft(delay=5 * pq.ms), tpl.create_delta_ft(delay=5)),
+        (tpl.create_delta_ft(delay=5 * pq.ms), tpl.create_delta_ft(delay=0.005 * pq.s)),
+        (tpl.create_biphasic_ft(), tpl.create_biphasic_ft(phase=0.043 * pq.s)),
+        (tpl.create_biphasic_ft(), tpl.create_biphasic_ft(phase=43, delay=0)),
+        (
+            tpl.create_exp_decay_ft(tau=10 * pq.ms, delay=2 * pq.ms),
+            tpl.create_exp_decay_ft(tau=0.01 * pq.s, delay=2),
+        ),
+    ],
+    ids=["delta-plain", "delta-seconds", "biphasic-seconds", "biphasic-plain", "exp"],
+)
+def test_temporal_kernels_take_plain_numbers_and_other_units(expected, given):
+    w, _, _ = pylgn.Integrator(
+        nt=5, nr=1, dt=1 * pq.ms, dr=0.1 * pq.deg
+    ).freq_meshgrid()
+
+    assert np.allclose(_values(given(w)), _values(expected(w)))

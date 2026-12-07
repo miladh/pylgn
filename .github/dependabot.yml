@@ -25,3 +25,12 @@ updates:
     groups:
       devcontainer-features:
         patterns: ["*"]
+
+  # The Python image and the uv version in the devcontainer's Dockerfile
+  - package-ecosystem: docker
+    directory: /.devcontainer
+    schedule:
+      interval: weekly
+    groups:
+      devcontainer-images:
+        patterns: ["*"]

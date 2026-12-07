@@ -1,8 +1,9 @@
 from abc import ABC, abstractmethod
 from collections import defaultdict
-from inspect import getfullargspec
+from collections.abc import Callable, Mapping
+from inspect import getfullargspec, signature
 from types import FunctionType
-from typing import Any, TypeGuard
+from typing import Any, TypedDict, TypeGuard
 
 import numpy as np
 import quantities as pq
@@ -45,25 +46,23 @@ def _is_stimulus_function(
     return all(arg in ("t", "x", "y") for arg in getfullargspec(closure).args)
 
 
-def _unpack_kernel_tuple(kernel) -> SpatiotemporalKernelFT:
-    from inspect import signature
-
+def _unpack_kernel_tuple(
+    kernel: tuple[Callable[..., Result], Callable[..., Result]],
+) -> SpatiotemporalKernelFT:
+    """Combines a (spatial, temporal) kernel pair, in either order, into one kernel."""
     if not isinstance(kernel, tuple):
         raise TypeError("kernel is not a tuple", type(kernel))
 
     # Only a parameter named exactly "w" marks the temporal kernel; a spatial
     # kernel may have other parameters, such as width
     if "w" in signature(kernel[0]).parameters:
-        temporal, spatial = kernel[0], kernel[1]
-        spatiotemporal_kernel = lambda w, kx, ky: temporal(w) * spatial(kx, ky)
+        temporal, spatial = kernel
     else:
-        temporal, spatial = kernel[1], kernel[0]
-        spatiotemporal_kernel = lambda w, kx, ky: temporal(w) * spatial(kx, ky)
-
-    return spatiotemporal_kernel
+        spatial, temporal = kernel
+    return lambda w, kx, ky: temporal(w) * spatial(kx, ky)
 
 
-def closure_params(closure) -> dict[str, Any]:
+def closure_params(closure: Callable[..., object]) -> dict[str, Any]:
     """
     Stores closure parameters in a dict
 
@@ -78,7 +77,7 @@ def closure_params(closure) -> dict[str, Any]:
         Dictionary
 
     """
-    attrs = {}
+    attrs: dict[str, Any] = {}
 
     # Only functions have captured variables. A kernel can also be another
     # callable, such as a class instance or a functools.partial.
@@ -367,7 +366,7 @@ class Network:
         self,
         background_response: Scalar = 0 / pq.s,
         kernel: Kernel | None = None,
-        annotations: dict[str, Any] | None = None,
+        annotations: Mapping[str, object] | None = None,
     ) -> "DescriptiveNeuron":
         """
         Create descriptive neuron
@@ -399,7 +398,7 @@ class Network:
         self,
         background_response: Scalar = 0 / pq.s,
         kernel: Kernel | None = None,
-        annotations: dict[str, Any] | None = None,
+        annotations: Mapping[str, object] | None = None,
     ) -> "Ganglion":
         """
         Create ganglion cell
@@ -430,7 +429,7 @@ class Network:
     def create_relay_cell(
         self,
         background_response: Scalar = 0 / pq.s,
-        annotations: dict[str, Any] | None = None,
+        annotations: Mapping[str, object] | None = None,
     ) -> "Relay":
         """
         Create relay cell
@@ -462,7 +461,7 @@ class Network:
     def create_cortical_cell(
         self,
         background_response: Scalar = 0 / pq.s,
-        annotations: dict[str, Any] | None = None,
+        annotations: Mapping[str, object] | None = None,
     ) -> "Cortical":
         """
         Create cortical cell
@@ -659,29 +658,33 @@ class Network:
 ##############################################################
 class Stimulus:
     """
-    Stimulus class
+    A stimulus, as set by :meth:`Network.set_stimulus`.
 
     Attributes
     ----------
-    neurons : list
-         List with pylgn.Neuron objects
-    integrator : pylgn.Integrator
-         Integrator object
+    closure : callable
+        The stimulus, or its Fourier transform
+    ft : numpy.ndarray or None
+        The Fourier transform of the stimulus on the integrator's grid
     """
 
     def __init__(self, closure: StimulusFunction | StimulusFT) -> None:
-        """
-        Network constructor
-        """
-        self.spatiotemporal = None
-        # Set by Network.set_stimulus(). Typed loosely: NumPy's types can't follow it
-        self.ft: Any = None
         self.closure = closure
+        # Set by Network.set_stimulus()
+        self.ft: np.ndarray | None = None
 
 
 ##############################################################
 # Neuron classes
 ##############################################################
+class _Connection(TypedDict):
+    """One input to a neuron, as stored by Neuron.add_connection()."""
+
+    neuron: "Neuron"
+    kernel: SpatiotemporalKernelFT
+    weight: float
+
+
 class Neuron(ABC):
     """
     Neuron base class.
@@ -707,7 +710,7 @@ class Neuron(ABC):
     """
 
     def __init__(
-        self, background_response: Scalar, annotations: dict[str, Any] | None
+        self, background_response: Scalar, annotations: Mapping[str, object] | None
     ) -> None:
         """
         Neuron constructor
@@ -725,21 +728,21 @@ class Neuron(ABC):
             if isinstance(background_response, pq.Quantity)
             else background_response * self.unit
         )
-        self.connections = defaultdict(list)
+        self.connections: defaultdict[str, list[_Connection]] = defaultdict(list)
         # Set by Network.compute_*(); None until then. Typed loosely: they're read only
         # after the *_is_computed flags say they're set, which ty can't follow
-        self.response: Any = None
-        self.response_ft: Any = None
-        self.irf: Any = None
-        self.irf_ft: Any = None
+        self.response: QuantityArray = None
+        self.response_ft: QuantityArray = None
+        self.irf: QuantityArray = None
+        self.irf_ft: QuantityArray = None
 
         self.irf_ft_is_computed = False
         self.response_ft_is_computed = False
-        self.annotations = {"background_response": background_response}
+        self.annotations: dict[str, Any] = {"background_response": background_response}
         self.annotations.update({"connections": defaultdict(list)})
         self.annotate(annotations or {})
 
-    def annotate(self, annotations: dict[str, Any]) -> None:
+    def annotate(self, annotations: Mapping[str, object]) -> None:
         """
         Add annotations to a Neuron object.
 
@@ -767,7 +770,7 @@ class Neuron(ABC):
               Connectivity weight
         """
         self._check_if_connection_is_allowed(neuron)
-        connection = {"neuron": neuron, "kernel": kernel, "weight": weight}
+        connection: _Connection = {"neuron": neuron, "kernel": kernel, "weight": weight}
         self.connections[type(neuron).__name__].append(connection)
 
         annotation = {"kernel": closure_params(kernel), "weight": weight}
@@ -810,7 +813,7 @@ class DescriptiveNeuron(Neuron):
         self,
         background_response: Scalar,
         kernel: Kernel | None,
-        annotations: dict[str, Any] | None = None,
+        annotations: Mapping[str, object] | None = None,
     ) -> None:
         """
         Descriptive neuron constructor
@@ -863,7 +866,7 @@ class Ganglion(Neuron):
         self,
         background_response: Scalar,
         kernel: Kernel | None,
-        annotations: dict[str, Any] | None = None,
+        annotations: Mapping[str, object] | None = None,
     ) -> None:
         """
         Ganglion constructor
@@ -917,7 +920,9 @@ class Ganglion(Neuron):
 
 class Relay(Neuron):
     def __init__(
-        self, background_response: Scalar, annotations: dict[str, Any] | None = None
+        self,
+        background_response: Scalar,
+        annotations: Mapping[str, object] | None = None,
     ) -> None:
         """
         Relay constructor
@@ -963,7 +968,9 @@ class Relay(Neuron):
 
 class Cortical(Neuron):
     def __init__(
-        self, background_response: Scalar, annotations: dict[str, Any] | None = None
+        self,
+        background_response: Scalar,
+        annotations: Mapping[str, object] | None = None,
     ) -> None:
         """
         Cortical constructor

@@ -19,6 +19,7 @@ pyLGN is a visual stimulus-driven simulator of spatiotemporal cell responses in 
    integrator
    kernels
    stimulus
+   types
    citing
 
 Where to start

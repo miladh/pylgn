@@ -1,10 +1,12 @@
 """Sphinx configuration for the pyLGN documentation."""
 
+import datetime
 import importlib.metadata
 
 project = "pyLGN"
 author = "Milad H. Mobarhan"
-copyright = "2017, Milad H. Mobarhan"
+# From the first release to the year the docs are built
+copyright = f"2017-{datetime.date.today().year}, Milad H. Mobarhan"
 # The version of the installed package, so the docs always match the code
 release = importlib.metadata.version("cinpla-pylgn")
 version = ".".join(release.split(".")[:2])

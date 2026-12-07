@@ -5,7 +5,12 @@
 Installation
 ============
 
-Install the latest version from GitHub with pip, which also installs its dependencies::
+Install pyLGN from `PyPI <https://pypi.org/project/cinpla-pylgn/>`_ with pip, which also installs its dependencies::
+
+    pip install cinpla-pylgn
+
+On PyPI the package is called ``cinpla-pylgn``, but in Python it is still ``import pylgn``.
+For the latest changes that aren't released yet, install from GitHub::
 
     pip install git+https://github.com/miladh/pylgn
 

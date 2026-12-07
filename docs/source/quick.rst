@@ -7,10 +7,9 @@ Getting Started
 Install
 -------
 
-With `Anaconda <http://continuum.io/downloads>`_ or
-`Miniconda <http://conda.pydata.org/miniconda.html>`_::
+Install pyLGN with pip (see :ref:`installation` for other ways)::
 
-    conda install -c defaults -c conda-forge -c cinpla pylgn
+    pip install cinpla-pylgn
 
 
 Minimal example

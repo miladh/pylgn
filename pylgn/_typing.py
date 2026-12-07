@@ -46,3 +46,19 @@ class StimulusFT(Protocol):
     angular wavenumbers kx and ky."""
 
     def __call__(self, w: Values, kx: Values, ky: Values) -> Result: ...
+
+
+class SpatiotemporalKernelFT(Protocol):
+    """Fourier transform of a spatiotemporal kernel, called with angular frequencies w
+    and angular wavenumbers kx and ky."""
+
+    def __call__(self, w: Values, kx: Values, ky: Values) -> Result: ...
+
+
+#: A kernel: a spatiotemporal kernel, or a spatial and a temporal kernel as a pair,
+#: in either order
+type Kernel = (
+    SpatiotemporalKernelFT
+    | tuple[SpatialKernelFT, TemporalKernelFT]
+    | tuple[TemporalKernelFT, SpatialKernelFT]
+)

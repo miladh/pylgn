@@ -119,3 +119,20 @@ def test_center_response_before_compute():
     ganglion = pylgn.Network().create_ganglion_cell()
     with pytest.raises(ValueError, match="Response is not computed"):
         _ = ganglion.center_response
+
+
+def test_kernel_without_captured_variables():
+    # The pattern from the docs: the inner function captures no variables
+    def create_my_kernel():
+        def evaluate(w, kx, ky):
+            return np.ones_like(w)
+
+        return evaluate
+
+    neuron = pylgn.Network().create_descriptive_neuron(kernel=create_my_kernel())
+    assert neuron.annotations["kernel"] == {}
+
+
+def test_descriptive_neuron_needs_kernel():
+    with pytest.raises(ValueError, match="needs a kernel"):
+        pylgn.Network().create_descriptive_neuron()

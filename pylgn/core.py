@@ -1,13 +1,23 @@
 from abc import ABC, abstractmethod
 from collections import defaultdict
+from typing import Any
 
 import numpy as np
 import quantities as pq
 
-from ._typing import QuantityArray, Scalar
+from ._typing import (
+    Kernel,
+    QuantityArray,
+    Result,
+    Scalar,
+    SpatiotemporalKernelFT,
+    StimulusFT,
+    StimulusFunction,
+    Values,
+)
 
 
-def _unpack_kernel_tuple(kernel):
+def _unpack_kernel_tuple(kernel) -> SpatiotemporalKernelFT:
     from inspect import signature
 
     if not isinstance(kernel, tuple):
@@ -23,7 +33,7 @@ def _unpack_kernel_tuple(kernel):
     return spatiotemporal_kernel
 
 
-def closure_params(closure):
+def closure_params(closure) -> dict[str, Any]:
     """
     Stores closure parameters in a dict
 
@@ -40,7 +50,8 @@ def closure_params(closure):
     """
     attrs = {}
 
-    for cell_name, cell in zip(closure.__code__.co_freevars, closure.__closure__):
+    # A function that captures no variables has no __closure__
+    for cell_name, cell in zip(closure.__code__.co_freevars, closure.__closure__ or ()):
         cell_contents = cell.cell_contents
         if not callable(cell_contents):
             if "params" not in attrs:
@@ -282,15 +293,15 @@ class Network:
          Stimulus object
     """
 
-    def __init__(self, memory_efficient=False):
+    def __init__(self, memory_efficient: bool = False) -> None:
         """
         Network constructor
         """
-        self.neurons = []
-        self.stimulus = None
+        self.neurons: list[Neuron] = []
+        self.stimulus: Stimulus | None = None
         self.memory_efficient = memory_efficient
 
-    def create_integrator(self, nt, nr, dt, dr):
+    def create_integrator(self, nt: int, nr: int, dt: Scalar, dr: Scalar) -> Integrator:
         """
         Create and set integrator
 
@@ -314,8 +325,11 @@ class Network:
         return self.integrator
 
     def create_descriptive_neuron(
-        self, background_response=0 / pq.s, kernel=None, annotations=None
-    ):
+        self,
+        background_response: Scalar = 0 / pq.s,
+        kernel: Kernel | None = None,
+        annotations: dict[str, Any] | None = None,
+    ) -> "DescriptiveNeuron":
         """
         Create descriptive neuron
 
@@ -343,8 +357,11 @@ class Network:
         return neuron
 
     def create_ganglion_cell(
-        self, background_response=0 / pq.s, kernel=None, annotations=None
-    ):
+        self,
+        background_response: Scalar = 0 / pq.s,
+        kernel: Kernel | None = None,
+        annotations: dict[str, Any] | None = None,
+    ) -> "Ganglion":
         """
         Create ganglion cell
 
@@ -371,7 +388,11 @@ class Network:
 
         return ganglion
 
-    def create_relay_cell(self, background_response=0 / pq.s, annotations=None):
+    def create_relay_cell(
+        self,
+        background_response: Scalar = 0 / pq.s,
+        annotations: dict[str, Any] | None = None,
+    ) -> "Relay":
         """
         Create relay cell
 
@@ -399,7 +420,11 @@ class Network:
 
         return relay
 
-    def create_cortical_cell(self, background_response=0 / pq.s, annotations=None):
+    def create_cortical_cell(
+        self,
+        background_response: Scalar = 0 / pq.s,
+        annotations: dict[str, Any] | None = None,
+    ) -> "Cortical":
         """
         Create cortical cell
 
@@ -420,7 +445,9 @@ class Network:
 
         return cortical
 
-    def set_stimulus(self, closure, compute_fft=False):
+    def set_stimulus(
+        self, closure: StimulusFunction | StimulusFT, compute_fft: bool = False
+    ) -> None:
         """
         Sets stimulus.
 
@@ -446,7 +473,8 @@ class Network:
                     f"Fourier transformed stimulus closure should have w, kx, and ky as arguments, not {closure_args}"
                 )
             w_vec, ky_vec, kx_vec = self.integrator.freq_meshgrid()
-            stimulus_ft = closure(w=w_vec, kx=kx_vec, ky=ky_vec)
+            # The argument names were checked above, which ty can't follow
+            stimulus_ft = closure(w=w_vec, kx=kx_vec, ky=ky_vec)  # ty: ignore
             self.stimulus.ft = stimulus_ft
         else:
             if not all(arg in ("t", "x", "y") for arg in closure_args):
@@ -454,11 +482,13 @@ class Network:
                     f"Stimulus closure should have t, x, and y as arguments, not {closure_args} for computing FFT"
                 )
             t_vec, y_vec, x_vec = self.integrator.meshgrid()
-            self.stimulus.ft = self.integrator.compute_fft(
-                closure(t=t_vec, x=x_vec, y=y_vec)
-            )
+            # The argument names were checked above, which ty can't follow
+            stimulus: np.ndarray = closure(t=t_vec, x=x_vec, y=y_vec)  # ty: ignore
+            self.stimulus.ft = self.integrator.compute_fft(stimulus)
 
-    def connect(self, source, target, kernel, weight=1.0):
+    def connect(
+        self, source: "Neuron", target: "Neuron", kernel: Kernel, weight: float = 1.0
+    ) -> None:
         """
         Connect neurons.
 
@@ -480,7 +510,7 @@ class Network:
 
         target.add_connection(source, spatiotemporal_kernel, weight)
 
-    def compute_irf_ft(self, neuron):
+    def compute_irf_ft(self, neuron: "Neuron") -> None:
         """
         Computes the Fourier transform of the
         impulse-response function of a neuron.
@@ -493,7 +523,9 @@ class Network:
         w_vec, ky_vec, kx_vec = self.integrator.freq_meshgrid()
         neuron.irf_ft = neuron.evaluate_irf_ft(w_vec, kx_vec, ky_vec)
 
-    def compute_response_ft(self, neuron, recompute_irf_ft=False):
+    def compute_response_ft(
+        self, neuron: "Neuron", recompute_irf_ft: bool = False
+    ) -> None:
         """
         Computes the Fourier transform of the response of a neuron.
 
@@ -524,7 +556,7 @@ class Network:
             neuron.irf_ft = None
             self.stimulus.ft = None
 
-    def compute_irf(self, neuron, recompute_ft=False):
+    def compute_irf(self, neuron: "Neuron", recompute_ft: bool = False) -> None:
         """
         Computes the impulse-response function of a neuron.
 
@@ -543,7 +575,7 @@ class Network:
             neuron.irf_ft_is_computed = False
             neuron.irf_ft = None
 
-    def compute_response(self, neuron, recompute_ft=False):
+    def compute_response(self, neuron: "Neuron", recompute_ft: bool = False) -> None:
         """
         Computes the response of a neuron.
 
@@ -568,7 +600,7 @@ class Network:
         if isinstance(neuron, Cortical):
             neuron.response = neuron.response.clip(min=0 * neuron.unit)
 
-    def clear(self):
+    def clear(self) -> None:
         """
         Clears the neuron list.
         """
@@ -590,12 +622,13 @@ class Stimulus:
          Integrator object
     """
 
-    def __init__(self, closure):
+    def __init__(self, closure: StimulusFunction | StimulusFT) -> None:
         """
         Network constructor
         """
         self.spatiotemporal = None
-        self.ft = None
+        # Set by Network.set_stimulus(). Typed loosely: NumPy's types can't follow it
+        self.ft: Any = None
         self.closure = closure
 
 
@@ -626,7 +659,9 @@ class Neuron(ABC):
          Fourier transformed impulse-response function
     """
 
-    def __init__(self, background_response, annotations):
+    def __init__(
+        self, background_response: Scalar, annotations: dict[str, Any] | None
+    ) -> None:
         """
         Neuron constructor
 
@@ -644,10 +679,12 @@ class Neuron(ABC):
             else background_response * self.unit
         )
         self.connections = defaultdict(list)
-        self.response = None
-        self.response_ft = None
-        self.irf = None
-        self.irf_ft = None
+        # Set by Network.compute_*(); None until then. Typed loosely: they're read only
+        # after the *_is_computed flags say they're set, which ty can't follow
+        self.response: Any = None
+        self.response_ft: Any = None
+        self.irf: Any = None
+        self.irf_ft: Any = None
 
         self.irf_ft_is_computed = False
         self.response_ft_is_computed = False
@@ -655,7 +692,7 @@ class Neuron(ABC):
         self.annotations.update({"connections": defaultdict(list)})
         self.annotate(annotations or {})
 
-    def annotate(self, annotations):
+    def annotate(self, annotations: dict[str, Any]) -> None:
         """
         Add annotations to a Neuron object.
 
@@ -667,7 +704,9 @@ class Neuron(ABC):
         """
         self.annotations.update(annotations)
 
-    def add_connection(self, neuron, kernel, weight):
+    def add_connection(
+        self, neuron: "Neuron", kernel: SpatiotemporalKernelFT, weight: float
+    ) -> None:
         """
         Add connection to another neuron.
 
@@ -690,18 +729,18 @@ class Neuron(ABC):
         )
 
     @abstractmethod
-    def _check_if_connection_is_allowed(self, neuron):
+    def _check_if_connection_is_allowed(self, neuron: "Neuron") -> None:
         pass
 
     @abstractmethod
-    def evaluate_irf_ft(self, w, kx, ky):
+    def evaluate_irf_ft(self, w: Values, kx: Values, ky: Values) -> Result | float:
         """
         Evaluates the Fourier transform of
         impulse-response function
         """
 
     @property
-    def center_response(self):
+    def center_response(self) -> QuantityArray:
         """
         Response of neuron in the center of grid over time
 
@@ -720,7 +759,12 @@ class Neuron(ABC):
 
 
 class DescriptiveNeuron(Neuron):
-    def __init__(self, background_response, kernel, annotations=None):
+    def __init__(
+        self,
+        background_response: Scalar,
+        kernel: Kernel | None,
+        annotations: dict[str, Any] | None = None,
+    ) -> None:
         """
         Descriptive neuron constructor
 
@@ -734,19 +778,21 @@ class DescriptiveNeuron(Neuron):
             Dictionary with various annotations.
         """
         Neuron.__init__(self, background_response, annotations)
+        if kernel is None:
+            raise ValueError("A descriptive neuron needs a kernel")
         self.set_kernel(kernel)
 
-    def _check_if_connection_is_allowed(self, neuron):
+    def _check_if_connection_is_allowed(self, neuron: "Neuron") -> None:
         raise TypeError("Descriptive cells cannot receive connection")
 
-    def evaluate_irf_ft(self, w, kx, ky):
+    def evaluate_irf_ft(self, w: Values, kx: Values, ky: Values) -> Result | float:
         """
         Evaluates the Fourier transform of
         impulse-response function
         """
         return self.kernel(w, kx, ky)
 
-    def set_kernel(self, kernel):
+    def set_kernel(self, kernel: Kernel) -> None:
         """
         Set the impulse-response function.
 
@@ -766,7 +812,12 @@ class DescriptiveNeuron(Neuron):
 
 
 class Ganglion(Neuron):
-    def __init__(self, background_response, kernel, annotations=None):
+    def __init__(
+        self,
+        background_response: Scalar,
+        kernel: Kernel | None,
+        annotations: dict[str, Any] | None = None,
+    ) -> None:
         """
         Ganglion constructor
 
@@ -788,17 +839,17 @@ class Ganglion(Neuron):
             kernel = (create_dog_ft(), create_biphasic_ft())
         self.set_kernel(kernel)
 
-    def _check_if_connection_is_allowed(self, neuron):
+    def _check_if_connection_is_allowed(self, neuron: "Neuron") -> None:
         raise TypeError("Ganglion cells cannot receive connection")
 
-    def evaluate_irf_ft(self, w, kx, ky):
+    def evaluate_irf_ft(self, w: Values, kx: Values, ky: Values) -> Result | float:
         """
         Evaluates the Fourier transform of
         impulse-response function
         """
         return self.kernel(w, kx, ky)
 
-    def set_kernel(self, kernel):
+    def set_kernel(self, kernel: Kernel) -> None:
         """
         Set the impulse-response function.
 
@@ -818,7 +869,9 @@ class Ganglion(Neuron):
 
 
 class Relay(Neuron):
-    def __init__(self, background_response, annotations=None):
+    def __init__(
+        self, background_response: Scalar, annotations: dict[str, Any] | None = None
+    ) -> None:
         """
         Relay constructor
 
@@ -832,11 +885,11 @@ class Relay(Neuron):
         """
         Neuron.__init__(self, background_response, annotations)
 
-    def _check_if_connection_is_allowed(self, neuron):
+    def _check_if_connection_is_allowed(self, neuron: "Neuron") -> None:
         if not isinstance(neuron, (Ganglion, Cortical)):
             raise TypeError("Unsupported connection to relay cell: ", type(neuron))
 
-    def evaluate_irf_ft(self, w, kx, ky):
+    def evaluate_irf_ft(self, w: Values, kx: Values, ky: Values) -> Result | float:
         """
         Evaluates the Fourier transform of
         impulse-response function
@@ -862,7 +915,9 @@ class Relay(Neuron):
 
 
 class Cortical(Neuron):
-    def __init__(self, background_response, annotations=None):
+    def __init__(
+        self, background_response: Scalar, annotations: dict[str, Any] | None = None
+    ) -> None:
         """
         Cortical constructor
 
@@ -876,7 +931,7 @@ class Cortical(Neuron):
         """
         Neuron.__init__(self, background_response, annotations)
 
-    def evaluate_irf_ft(self, w, kx, ky):
+    def evaluate_irf_ft(self, w: Values, kx: Values, ky: Values) -> Result | float:
         """
         Evaluates the Fourier transform of
         impulse-response function
@@ -890,7 +945,7 @@ class Cortical(Neuron):
 
         return thalamic_input
 
-    def _check_if_connection_is_allowed(self, neuron):
+    def _check_if_connection_is_allowed(self, neuron: "Neuron") -> None:
         if not isinstance(neuron, Relay):
             raise TypeError("Unsupported connection to cortical cell: ", type(neuron))
         if type(neuron).__name__ in self.connections:

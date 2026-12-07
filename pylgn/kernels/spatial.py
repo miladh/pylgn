@@ -1,7 +1,7 @@
 import numpy as np
 import quantities as pq
 
-from .._typing import Scalar, SpatialKernelFT
+from ..typing import Scalar, SpatialKernelFT
 
 
 def create_delta_ft(

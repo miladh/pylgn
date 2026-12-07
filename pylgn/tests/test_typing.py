@@ -8,7 +8,7 @@ import quantities as pq
 
 import pylgn
 import pylgn.kernels.spatial as spl
-from pylgn._typing import SpatialKernelFT, TemporalKernelFT
+from pylgn.typing import SpatialKernelFT, TemporalKernelFT
 
 
 # Annotated with the types pyLGN actually passes and returns

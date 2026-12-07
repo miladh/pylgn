@@ -1,7 +1,7 @@
 import numpy as np
 import quantities as pq
 
-from ._typing import Result
+from .typing import Result
 
 epsilon = 1e-12
 

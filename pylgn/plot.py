@@ -10,7 +10,7 @@ from matplotlib.axes import Axes
 from matplotlib.figure import Figure
 from matplotlib.typing import ColorType, LineStyleType
 
-from ._typing import QuantityArray
+from .typing import QuantityArray
 
 
 class MidpointNormalize(colors.Normalize):

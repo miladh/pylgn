@@ -1,7 +1,7 @@
 import numpy as np
 import quantities as pq
 
-from ._typing import QuantityArray
+from .typing import QuantityArray
 
 
 def heaviside_nonlinearity(rates: QuantityArray) -> QuantityArray:

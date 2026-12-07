@@ -7,7 +7,7 @@ from typing import Any, TypeGuard
 import numpy as np
 import quantities as pq
 
-from ._typing import (
+from .typing import (
     Kernel,
     QuantityArray,
     Result,
@@ -17,6 +17,18 @@ from ._typing import (
     StimulusFunction,
     Values,
 )
+
+__all__ = [
+    "Cortical",
+    "DescriptiveNeuron",
+    "Ganglion",
+    "Integrator",
+    "Network",
+    "Neuron",
+    "Relay",
+    "Stimulus",
+    "closure_params",
+]
 
 
 def _is_stimulus_ft(

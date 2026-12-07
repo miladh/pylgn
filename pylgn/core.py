@@ -435,10 +435,10 @@ class Network:
             the Fourier transform of the stimulus.
 
         """
-        from inspect import getargspec
+        from inspect import getfullargspec
 
         self.stimulus = Stimulus(closure)
-        closure_args = getargspec(closure).args
+        closure_args = getfullargspec(closure).args
 
         if not compute_fft:
             if not all(arg in ("w", "kx", "ky") for arg in closure_args):

@@ -10,7 +10,7 @@ In this example a static image is shown in 80 ms after a 40 ms delay.
 .. literalinclude:: ../../../examples/natural_stimulus.py
     :language: python
 
-The response of the ganglion cells is shown as a heatmap from blue to red (low to high response).
+The image, ``examples/natural_scene.png``, is a "cameraman" photo by Lav Varshney, released as CC0 and taken from `scikit-image <https://scikit-image.org>`_. The response of the ganglion cells is shown as a heatmap from blue to red (low to high response).
 
 .. figure:: ../../images/natural_scene.gif
       :scale: 160 %

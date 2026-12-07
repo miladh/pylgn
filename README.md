@@ -53,6 +53,8 @@ pylgn.plot.animate_cube(ganglion.response,
                         dt=integrator.dt.rescale("ms"))
 ```
 
+Run it from the [examples](examples) folder, where the image is. The image is a "cameraman" photo by Lav Varshney, released as CC0 and taken from [scikit-image](https://scikit-image.org).
+
 The resulting response is shown below:
 <p align="center">
   <img width="384" height="288" src="docs/images/natural_scene.gif">

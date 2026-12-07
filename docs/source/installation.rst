@@ -5,16 +5,10 @@
 Installation
 ============
 
-Pre-configured installation (recommended)
------------------------------------------
-It’s strongly recommended that you use Anaconda to install pyLGN along with its compiled dependencies.
-
-With `Anaconda <http://continuum.io/downloads>`_ or
-`Miniconda <http://conda.pydata.org/miniconda.html>`_::
-
-    conda install -c defaults -c conda-forge -c cinpla pylgn
-
-
-pyLGN can also be installed from GitHub with pip, which installs its dependencies too::
+Install the latest version from GitHub with pip, which also installs its dependencies::
 
     pip install git+https://github.com/miladh/pylgn
+
+The 2018 release (0.92) is still on the `cinpla conda channel <https://anaconda.org/cinpla/pylgn>`_. It runs on Python 3.10 or older::
+
+    conda install -c conda-forge -c cinpla pylgn=0.92

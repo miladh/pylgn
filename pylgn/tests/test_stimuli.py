@@ -1,6 +1,10 @@
+import gc
+import warnings
+
 import numpy as np
 import pytest
 import quantities as pq
+from PIL import Image
 
 import pylgn
 from pylgn.stimulus import (
@@ -569,6 +573,49 @@ def test_natural_movie():
 
     with pytest.raises(NameError):
         pylgn.stimulus.create_natural_movie("")
+
+
+def _evaluate_and_check_files_closed(evaluate, integrator):
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always")
+        t, y, x = integrator.meshgrid()
+        stim = evaluate(t, x, y)
+        gc.collect()
+    assert not [w for w in caught if issubclass(w.category, ResourceWarning)]
+    return stim
+
+
+def test_natural_image_from_file(tmp_path):
+    path = tmp_path / "image.png"
+    Image.fromarray(np.arange(64, dtype=np.uint8).reshape(8, 8)).save(path)
+    evaluate = pylgn.stimulus.create_natural_image(str(path), duration=50 * pq.ms)
+
+    stim = _evaluate_and_check_files_closed(
+        evaluate, pylgn.Integrator(nt=3, nr=3, dt=10 * pq.ms, dr=1 * pq.deg)
+    )
+
+    assert stim.shape == (8, 8, 8)
+    assert stim.min() == -1
+    assert stim.max() == 1
+
+
+@pytest.mark.parametrize("duration", [20, None])
+def test_natural_movie_from_file(tmp_path, duration):
+    path = tmp_path / "movie.gif"
+    frames = [Image.new("L", (8, 8), color=c) for c in (0, 255)]
+    for frame in frames:
+        frame.putpixel((0, 0), 128)
+    options = {} if duration is None else {"duration": duration}
+    frames[0].save(path, save_all=True, append_images=frames[1:], **options)
+    evaluate = pylgn.stimulus.create_natural_movie(str(path))
+
+    stim = _evaluate_and_check_files_closed(
+        evaluate, pylgn.Integrator(nt=2, nr=3, dt=10 * pq.ms, dr=1 * pq.deg)
+    )
+
+    assert stim.shape == (4, 8, 8)
+    assert stim.min() == -1
+    assert stim.max() == 1
 
 
 def test_flashing_spot_ft_plain_diameter():

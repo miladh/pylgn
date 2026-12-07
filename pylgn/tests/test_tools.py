@@ -31,7 +31,7 @@ def test_scale_rates():
     scaled_rates = scale_rates(rates, 1 * pq.Hz)
     assert (0.5 * np.array([0, 1, 2, 3, 4]) * pq.Hz == scaled_rates).all()
 
-    with pytest.raises(AttributeError):
+    with pytest.raises(ValueError, match="same unit"):
         scale_rates(rates, 15 * pq.s)
 
     scaled_rates = scale_rates(rates, 15 / pq.s)

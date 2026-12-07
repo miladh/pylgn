@@ -571,7 +571,7 @@ def test_natural_image():
 def test_natural_movie():
     pylgn.stimulus.create_natural_movie("test.gif")
 
-    with pytest.raises(NameError):
+    with pytest.raises(ValueError, match="gif"):
         pylgn.stimulus.create_natural_movie("")
 
 
@@ -626,3 +626,10 @@ def test_flashing_spot_ft_plain_diameter():
         patch_diameter=2 * pq.deg, duration=10 * pq.ms
     )
     assert plain(**args) == in_deg(**args)
+
+
+def test_sign_warning_points_at_the_caller():
+    with pytest.warns(UserWarning, match="sign of wavenumber") as record:
+        pylgn.stimulus.create_fullfield_grating(wavenumber=-1)
+
+    assert record[0].filename == __file__

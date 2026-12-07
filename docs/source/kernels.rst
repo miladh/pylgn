@@ -48,7 +48,7 @@ Temporal
 ''''''''
 * Dirac delta
 * Biphasic
-* Difference of exponentials
+* Exponential decay
 
 
 .. automodule:: pylgn.kernels.temporal

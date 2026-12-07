@@ -71,7 +71,7 @@ def generate_spike_train(data: QuantityArray, times: QuantityArray) -> np.ndarra
     Parameters
     ----------
     data : quantity array
-        rates (N_spikes X Nx X Ny)
+        rates (Nt X Nx X Ny)
 
     times : quantity array
 

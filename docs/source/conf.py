@@ -181,5 +181,13 @@ texinfo_documents = [
 ]
 
 
-# Example configuration for intersphinx: refer to the Python standard library.
-intersphinx_mapping = {"python": ("https://docs.python.org/3", None)}
+# Links types in signatures, such as ndarray or Figure, to their own docs
+intersphinx_mapping = {
+    "python": ("https://docs.python.org/3", None),
+    "numpy": ("https://numpy.org/doc/stable/", None),
+    "matplotlib": ("https://matplotlib.org/stable/", None),
+}
+
+# Show default values as written in the code, such as 0.62 * pq.deg, rather than
+# their computed value, array(0.62) * deg
+autodoc_preserve_defaults = True

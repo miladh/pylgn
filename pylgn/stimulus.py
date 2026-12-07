@@ -308,10 +308,10 @@ def create_flashing_spot(contrast=1, patch_diameter=1*pq.deg,
 
     """
     if delay < 0:
-        raise ValueError("delay must be a postive number: ".format(delay))
+        raise ValueError(f"delay must be a positive number: {delay}")
 
     if duration < 0:
-        raise ValueError("duration must be a postive number: ".format(duration))
+        raise ValueError(f"duration must be a positive number: {duration}")
 
     patch_diameter = patch_diameter if isinstance(patch_diameter, pq.Quantity) else patch_diameter * pq.deg
 
@@ -365,10 +365,10 @@ def create_flashing_spot_ft(contrast=1, patch_diameter=1*pq.deg,
 
     """
     if delay < 0:
-        raise ValueError("delay must be a postive number: ".format(delay))
+        raise ValueError(f"delay must be a positive number: {delay}")
 
     if duration < 0:
-        raise ValueError("duration must be a postive number: ".format(duration))
+        raise ValueError(f"duration must be a positive number: {duration}")
 
     delay = delay if isinstance(delay, pq.Quantity) else delay * pq.ms
     duration = duration if isinstance(duration, pq.Quantity) else duration * pq.ms
@@ -425,10 +425,10 @@ def create_natural_image(filenames, delay=0*pq.ms, duration=0*pq.ms):
         filenames = [filenames]
 
     if delay < 0:
-        raise ValueError("delay must be a postive number: ".format(delay))
+        raise ValueError(f"delay must be a positive number: {delay}")
 
     if duration < 0:
-        raise ValueError("duration must be a postive number: ".format(duration))
+        raise ValueError(f"duration must be a positive number: {duration}")
 
     delay = delay if isinstance(delay, pq.Quantity) else delay * pq.ms
     duration = duration if isinstance(duration, pq.Quantity) else duration * pq.ms

@@ -1,10 +1,10 @@
 import importlib.metadata
 
 from pylgn.core import *
-from . import kernels
-from . import stimulus
-from . import plot
-from . import tools
+from . import kernels as kernels
+from . import stimulus as stimulus
+from . import plot as plot
+from . import tools as tools
 
 
 try:

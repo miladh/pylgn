@@ -37,7 +37,7 @@ def test_core():
     network = pylgn.Network()
 
     # create integrator
-    integrator = network.create_integrator(nt=10, nr=7, dt=dt, dr=dr)
+    network.create_integrator(nt=10, nr=7, dt=dt, dr=dr)
 
     # create neurons
     ganglion = network.create_ganglion_cell()
@@ -67,13 +67,6 @@ def test_core():
     print(ganglion.annotations["kernel"], "\n")
 
     # create stimulus
-    k_g = integrator.spatial_angular_freqs[2]
-    w_g = -integrator.temporal_angular_freqs[40]
-    # stimulus = pylgn.stimulus.create_patch_grating_ft(angular_freq=w_g,
-    #                                                   wavenumber=k_g,
-    #                                                   orient=0.0,
-    #                                                   patch_diameter=3,
-    #                                                   contrast=4)
     stimulus = pylgn.stimulus.create_flashing_spot_ft(patch_diameter=4*pq.deg,
                                                       contrast=4,
                                                       delay=4*pq.ms,

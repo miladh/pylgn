@@ -62,7 +62,7 @@ def test_edog_spot_response():
 
     for j, w_c in enumerate(fb_weights):
         network = pylgn.Network()
-        integrator = network.create_integrator(nt=1, nr=7, dt=1*pq.ms, dr=0.1*pq.deg)
+        network.create_integrator(nt=1, nr=7, dt=1*pq.ms, dr=0.1*pq.deg)
 
         delta_t = tpl.create_delta_ft()
         delta_s = spl.create_delta_ft()
@@ -138,7 +138,7 @@ def test_nonlagged_x_cells():
     R_r = np.zeros(len(patch_diameter)) / pq.s
 
     network = pylgn.Network()
-    integrator = network.create_integrator(nt=1, nr=7, dt=1*pq.ms, dr=0.2*pq.deg)
+    network.create_integrator(nt=1, nr=7, dt=1*pq.ms, dr=0.2*pq.deg)
     ganglion = network.create_ganglion_cell(background_response=36.8/pq.s)
     relay = network.create_relay_cell(background_response=9.1/pq.s)
 

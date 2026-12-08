@@ -5,17 +5,18 @@ Responses to bright and dark flashed spots
 
 `Liu et al. (2021) <https://doi.org/10.1523/JNEUROSCI.0300-21.2021>`_ used pyLGN to model how
 ON and OFF cells in cat dLGN respond to bright and dark spots of different sizes, both while
-a spot is on and after it turns off. This example does something similar, with illustrative
-parameters rather than their fitted ones: an ON relay cell is shown spots of three sizes for
-500 ms. A bright spot excites the cell while it is on. A dark spot silences it, and the cell
-fires when the spot turns off. A 2° spot gives the strongest response in both cases, since a
-larger one also covers the inhibitory surround.
+a spot is on and after it turns off. This example does something similar to the model
+responses of an ON cell in their figure 7A and 7F, with illustrative parameters rather than
+their fitted ones. A bright spot excites the cell while it is on. A dark spot silences it,
+and the cell fires when the spot turns off. Spots about 2° across give the strongest
+response, since larger ones also cover the inhibitory surround.
 
 .. figure:: ../../images/liu_2021.png
    :scale: 80 %
    :align: center
 
-   Firing rate of the relay cell at the centre. The spot is on during the gray period.
+   Firing rate of the relay cell at the centre, by time and spot diameter. The spot turns
+   off at the dashed line.
 
 .. literalinclude:: ../../../examples/liu_2021.py
     :language: python

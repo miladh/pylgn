@@ -1,11 +1,11 @@
-# Once a week, open one grouped PR per kind of dependency that is outdated.
+# Once a month, open one grouped PR per kind of dependency that is outdated.
 # PRs target the default branch (main), where CI tests them.
 version: 2
 updates:
   - package-ecosystem: uv
     directory: /
     schedule:
-      interval: weekly
+      interval: monthly
     # Update uv.lock only: the minimums in pyproject.toml are the oldest
     # versions that work, so newer releases shouldn't raise them
     versioning-strategy: lockfile-only
@@ -16,7 +16,7 @@ updates:
   - package-ecosystem: github-actions
     directory: /
     schedule:
-      interval: weekly
+      interval: monthly
     groups:
       github-actions:
         patterns: ["*"]
@@ -24,7 +24,7 @@ updates:
   - package-ecosystem: devcontainers
     directory: /
     schedule:
-      interval: weekly
+      interval: monthly
     groups:
       devcontainer-features:
         patterns: ["*"]
@@ -33,7 +33,7 @@ updates:
   - package-ecosystem: docker
     directory: /.devcontainer
     schedule:
-      interval: weekly
+      interval: monthly
     groups:
       devcontainer-images:
         patterns: ["*"]

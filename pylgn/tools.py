@@ -67,9 +67,10 @@ def nonstationary_poisson(
     Parameters
     ----------
     times : quantity array
-        The times at which ``rate`` is given.
+        The times at which ``rate`` is given, in increasing order. Spikes are
+        drawn from the first time to the last.
     rate : quantity array
-        The rate at each time.
+        The rate at each time, which holds until the next time.
     rng : int or numpy.random.Generator, optional
         A seed or generator, to draw the same spikes every time. By default,
         NumPy's global random state is used, which ``np.random.seed`` sets.
@@ -82,8 +83,9 @@ def nonstationary_poisson(
     random = _random_source(rng)
     n_exp = (rate.max() * (times.max() - times.min())).simplified
     t_events = np.sort(random.uniform(times.min(), times.max(), random.poisson(n_exp)))
-    mask = np.digitize(t_events, times)
-    ratio = rate[mask] / rate.max()
+    # The time step each spike falls in: times[step] <= spike < times[step + 1]
+    step = np.digitize(t_events, times) - 1
+    ratio = rate[step] / rate.max()
     mask = random.uniform(0.0, 1.0, len(ratio)) < ratio
     return t_events[mask]
 

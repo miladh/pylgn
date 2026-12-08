@@ -62,6 +62,19 @@ def test_nonstationary_poisson_follows_the_rate():
     assert (spikes < 500).all()
 
 
+def test_nonstationary_poisson_uses_the_rate_of_each_time_step():
+    # Each rate holds until the next time, so nothing fires before 5 ms
+    times = np.arange(10) * pq.ms
+    rate = np.where(times >= 5 * pq.ms, 5000.0, 0.0) * pq.Hz
+
+    spikes = np.concatenate(
+        [nonstationary_poisson(times, rate, rng=s) for s in range(20)]
+    )
+
+    assert len(spikes) > 0
+    assert (spikes >= 5).all()
+
+
 def test_generate_spike_train_gives_one_train_per_neuron():
     times = np.arange(200) * pq.ms
     # Only the first neuron fires

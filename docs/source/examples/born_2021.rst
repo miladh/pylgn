@@ -1,0 +1,23 @@
+.. _born_2021:
+
+Width of cortical feedback in mouse dLGN
+========================================
+
+This example reproduces figure 3b of
+`Born et al. (2021) <https://doi.org/10.1038/s41593-021-00943-0>`_, who used pyLGN to ask
+how wide inhibitory feedback from cortex must be to explain size tuning in mouse dLGN. It
+shows a relay cell's response to grating patches of growing diameter, with and without
+feedback, for four widths of the inhibitory feedback kernel. With a narrow kernel, feedback
+weakens the response to every size; with a wide one, it strengthens the response to small
+patches more than to large ones, as in their recordings. The parameters are from the
+paper's Supplementary Table 1.
+
+.. figure:: ../../images/born_2021.png
+   :scale: 80 %
+   :align: center
+
+   Size tuning with feedback (black) and without (blue), normalized to the peak without
+   feedback.
+
+.. literalinclude:: ../../../examples/born_2021.py
+    :language: python

@@ -16,6 +16,7 @@ Figures from papers
     examples/einevoll_2000
     examples/einevoll_2005
     examples/einevoll_2012
+    examples/born_2021
 
 Natural images
 --------------

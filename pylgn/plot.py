@@ -15,6 +15,9 @@ from .typing import QuantityArray
 
 class MidpointNormalize(colors.Normalize):
     """
+    Map ``vmin``, ``midpoint`` and ``vmax`` to 0, 0.5 and 1, linearly in between.
+
+    Matplotlib's recipe for a norm with two linear ranges:
     https://matplotlib.org/stable/users/explain/colors/colormapnorms.html
     """
 
@@ -29,10 +32,19 @@ class MidpointNormalize(colors.Normalize):
         super().__init__(vmin, vmax, clip)
 
     def __call__(self, value, clip=None):
+        x, y = self._points()
+        # Values outside vmin to vmax map outside 0 to 1, so a colour bar leaves
+        # out their ticks instead of piling them up at its ends
+        return np.ma.masked_array(np.interp(value, x, y, left=-np.inf, right=np.inf))
+
+    def inverse(self, value):
+        x, y = self._points()
+        return np.interp(value, y, x, left=-np.inf, right=np.inf)
+
+    def _points(self) -> tuple[list[float], list[float]]:
         if self.vmin is None or self.vmax is None or self.midpoint is None:
             raise ValueError("MidpointNormalize needs vmin, vmax and midpoint")
-        x, y = [self.vmin, self.midpoint, self.vmax], [0, 0.5, 1]
-        return np.ma.masked_array(np.interp(value, x, y))
+        return [self.vmin, self.midpoint, self.vmax], [0, 0.5, 1]
 
 
 def raster_plot(

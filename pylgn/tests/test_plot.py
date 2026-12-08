@@ -44,6 +44,24 @@ def test_animate_cube_keeps_zero_limits(tmp_path):
     assert (norm.vmin, norm.vmax) == (0.0, 0.5)
 
 
+def test_animate_cube_colorbar_ticks_stay_within_the_data(tmp_path):
+    cube = np.linspace(-12.7, 15.4, 2 * 4 * 4).reshape(2, 4, 4)
+
+    _, ax = plt.subplots()
+    anim = pylgn.plot.animate_cube(cube, ax=ax)
+    anim.save(str(tmp_path / "cube.gif"), writer="pillow")
+
+    # The ticks drawn on the colour bar: those inside its axes
+    colorbar = ax.images[0].colorbar
+    assert colorbar is not None
+    bottom, top = colorbar.ax.get_window_extent().intervaly
+    ticks = colorbar.ax.yaxis.get_majorticklocs()
+    heights = colorbar.ax.transData.transform([(0, tick) for tick in ticks])[:, 1]
+    drawn = ticks[np.isfinite(heights) & (heights >= bottom) & (heights <= top)]
+
+    assert list(drawn) == [-10, -5, 0, 5, 10, 15]
+
+
 def test_raster_plot_takes_spike_trains_of_different_lengths():
     spike_trains = [np.array([1.0, 2.0, 3.0]) * pq.ms, np.array([2.5]) * pq.ms]
 

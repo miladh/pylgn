@@ -445,14 +445,15 @@ def create_flashing_spot_ft(
 def create_natural_image(
     filenames: str | Sequence[str],
     delay: Scalar = 0 * pq.ms,
-    duration: Scalar = 0 * pq.ms,
+    duration: Scalar | None = None,
 ) -> StimulusFunction:
     """
     Create a stimulus from one or more images, shown one after another.
 
     Each image appears after ``delay`` and stays for ``duration``, then the next
-    one follows the same way. The images are converted to grayscale, resized to
-    the integrator's grid and scaled to the range -1 to 1.
+    one follows the same way. Without a ``duration``, a single image stays until
+    the end. The images are converted to grayscale, resized to the integrator's
+    grid and scaled to the range -1 to 1.
 
     Parameters
     ----------
@@ -461,7 +462,8 @@ def create_natural_image(
     delay : quantity scalar, optional
         The blank time before each image (ms if a plain number).
     duration : quantity scalar, optional
-        How long each image is shown (ms if a plain number).
+        How long each image is shown (ms if a plain number). By default, a single
+        image stays until the end.
 
     Returns
     -------
@@ -472,7 +474,8 @@ def create_natural_image(
     Raises
     ------
     ValueError
-        If ``delay`` or ``duration`` is negative.
+        If ``delay`` or ``duration`` is negative, or if several images have no
+        ``duration``.
     """
 
     if isinstance(filenames, str):
@@ -481,11 +484,22 @@ def create_natural_image(
     if delay < 0:
         raise ValueError(f"delay must not be negative, not {delay}")
 
-    if duration < 0:
+    if duration is not None and duration < 0:
         raise ValueError(f"duration must not be negative, not {duration}")
 
     delay = delay if isinstance(delay, pq.Quantity) else delay * pq.ms
-    duration = duration if isinstance(duration, pq.Quantity) else duration * pq.ms
+
+    # When each image turns on and off
+    if duration is None:
+        if len(filenames) > 1:
+            raise ValueError("Several images need a duration to follow each other")
+        windows = [(delay, np.inf * pq.ms)]
+    else:
+        duration = duration if isinstance(duration, pq.Quantity) else duration * pq.ms
+        period = delay + duration
+        windows = [
+            (delay + i * period, (i + 1) * period) for i in range(len(filenames))
+        ]
 
     def evaluate(t, x, y):
         """The images at times t and positions x, y."""
@@ -497,11 +511,9 @@ def create_natural_image(
         Ny = y.shape[1]
         stim = np.zeros([Nt, Nx, Ny])
 
-        for i, filename in enumerate(filenames):
+        for filename, (t_start, t_stop) in zip(filenames, windows, strict=True):
             with Image.open(filename) as image:
                 im = image.convert("L").transpose(Image.Transpose.FLIP_TOP_BOTTOM)
-            t_start = delay + i * (delay + duration)
-            t_stop = (i + 1) * (duration + delay)
             stim += np.array(im.resize((Ny, Nx))) * (
                 heaviside(t - t_start) - heaviside(t - t_stop)
             )

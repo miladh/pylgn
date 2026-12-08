@@ -599,6 +599,29 @@ def test_natural_image_from_file(tmp_path):
     assert stim.max() == 1
 
 
+@pytest.mark.parametrize(
+    "delay", [20 * pq.ms, 20, 0.02 * pq.s], ids=["ms", "plain", "s"]
+)
+def test_natural_image_without_duration_stays_until_the_end(tmp_path, delay):
+    path = tmp_path / "image.png"
+    Image.fromarray(np.arange(64, dtype=np.uint8).reshape(8, 8)).save(path)
+    integrator = pylgn.Integrator(nt=3, nr=3, dt=10 * pq.ms, dr=1 * pq.deg)
+    t, y, x = integrator.meshgrid()
+
+    stim = pylgn.stimulus.create_natural_image(str(path), delay=delay)(t, x, y)
+
+    # Blank at 0 and 10 ms, then the image from 20 ms to the last step, 70 ms
+    shown = stim[2:]
+    assert (shown == shown[0]).all()
+    assert shown[0].min() < shown[0].max()
+    assert not np.array_equal(stim[:2], shown[:2])
+
+
+def test_natural_images_need_a_duration():
+    with pytest.raises(ValueError, match="Several images need a duration"):
+        pylgn.stimulus.create_natural_image(["first.png", "second.png"])
+
+
 @pytest.mark.parametrize("duration", [20, None])
 def test_natural_movie_from_file(tmp_path, duration):
     path = tmp_path / "movie.gif"

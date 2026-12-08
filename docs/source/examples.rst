@@ -7,8 +7,8 @@ Each example is a script in the
 `examples folder <https://github.com/miladh/pylgn/tree/main/examples>`_. Run them from that
 folder: the natural-image examples load their image from it.
 
-Figures from papers
--------------------
+Based on papers
+---------------
 
 .. toctree::
     :maxdepth: 1
@@ -17,6 +17,7 @@ Figures from papers
     examples/einevoll_2005
     examples/einevoll_2012
     examples/born_2021
+    examples/liu_2021
 
 Natural images
 --------------

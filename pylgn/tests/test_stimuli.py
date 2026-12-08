@@ -622,6 +622,51 @@ def test_natural_images_need_a_duration():
         pylgn.stimulus.create_natural_image(["first.png", "second.png"])
 
 
+def test_natural_image_blank_time_is_mid_gray(tmp_path):
+    path = tmp_path / "image.png"
+    Image.fromarray(np.arange(64, dtype=np.uint8).reshape(8, 8)).save(path)
+    integrator = pylgn.Integrator(nt=3, nr=3, dt=10 * pq.ms, dr=1 * pq.deg)
+    t, y, x = integrator.meshgrid()
+
+    stim = pylgn.stimulus.create_natural_image(str(path), delay=20, duration=30)(
+        t, x, y
+    )
+
+    # Blank at 0 and 10 ms, the image from 20 to 40 ms, then blank from 50 ms
+    assert (stim[:2] == 0).all()
+    assert (stim[5:] == 0).all()
+    assert stim[2:5].min() == -1
+    assert stim[2:5].max() == 1
+
+
+def test_natural_images_are_scaled_one_by_one(tmp_path):
+    # A dark image and a bright one, shown 40 ms each, both span -1 to 1
+    paths = []
+    for name, darkest in [("dark.png", 0), ("bright.png", 192)]:
+        pixels = (darkest + np.arange(64)).astype(np.uint8).reshape(8, 8)
+        Image.fromarray(pixels).save(tmp_path / name)
+        paths.append(str(tmp_path / name))
+    integrator = pylgn.Integrator(nt=3, nr=3, dt=10 * pq.ms, dr=1 * pq.deg)
+    t, y, x = integrator.meshgrid()
+
+    stim = pylgn.stimulus.create_natural_image(paths, duration=40)(t, x, y)
+
+    for shown in (stim[:4], stim[4:]):
+        assert shown.min() == -1
+        assert shown.max() == 1
+
+
+def test_natural_image_without_contrast_is_blank(tmp_path):
+    path = tmp_path / "gray.png"
+    Image.new("L", (4, 4), color=128).save(path)
+    integrator = pylgn.Integrator(nt=1, nr=2, dt=10 * pq.ms, dr=1 * pq.deg)
+    t, y, x = integrator.meshgrid()
+
+    stim = pylgn.stimulus.create_natural_image(str(path), delay=10)(t, x, y)
+
+    assert (stim == 0).all()
+
+
 @pytest.mark.parametrize("duration", [20, None])
 def test_natural_movie_from_file(tmp_path, duration):
     path = tmp_path / "movie.gif"

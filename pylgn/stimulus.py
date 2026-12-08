@@ -452,8 +452,9 @@ def create_natural_image(
 
     Each image appears after ``delay`` and stays for ``duration``, then the next
     one follows the same way. Without a ``duration``, a single image stays until
-    the end. The images are converted to grayscale, resized to the integrator's
-    grid and scaled to the range -1 to 1.
+    the end. Each image is converted to grayscale, resized to the integrator's
+    grid and scaled to the range -1 to 1. The time without an image is blank: 0,
+    mid-gray.
 
     Parameters
     ----------
@@ -503,7 +504,6 @@ def create_natural_image(
 
     def evaluate(t, x, y):
         """The images at times t and positions x, y."""
-        # TODO: fix normalization
         from PIL import Image
 
         Nt = t.shape[0]
@@ -513,13 +513,9 @@ def create_natural_image(
 
         for filename, (t_start, t_stop) in zip(filenames, windows, strict=True):
             with Image.open(filename) as image:
-                im = image.convert("L").transpose(Image.Transpose.FLIP_TOP_BOTTOM)
-            stim += np.array(im.resize((Ny, Nx))) * (
-                heaviside(t - t_start) - heaviside(t - t_stop)
-            )
+                frame = _scaled_frame(image, Nx, Ny)
+            stim += frame * (heaviside(t - t_start) - heaviside(t - t_stop))
 
-        if stim.max() - stim.min() != 0:
-            stim = 2 * ((stim - stim.min()) / (stim.max() - stim.min())) - 1
         return stim
 
     return evaluate

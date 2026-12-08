@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "cinpla-pylgn"
-version = "0.93.0"
+version = "0.94.0"
 description = "Simulator of neural activity in the early visual system: retina, LGN and visual cortex"
 readme = "README.md"
 license = "GPL-3.0-only"

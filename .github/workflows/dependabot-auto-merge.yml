@@ -1,0 +1,30 @@
+# Merges Dependabot's PRs once CI passes, unless one of their updates is a new
+# major version: those wait for a review, since they can change how things work.
+name: Dependabot auto-merge
+
+on: pull_request
+
+permissions:
+  contents: write # to merge
+  pull-requests: write # to turn on auto-merge
+
+jobs:
+  auto-merge:
+    if: github.event.pull_request.user.login == 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Merge once CI passes, unless an update is major
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.html_url }}
+        run: |
+          # Dependabot lists each update's type in its commit message, such as
+          # "update-type: version-update:semver-minor"
+          types=$(gh pr view "$PR" --json commits --jq '.commits[].messageBody' |
+            grep -o 'version-update:semver-[a-z]*' | sort -u || true)
+          echo "Update types: ${types:-none found}"
+          if [ -z "$types" ] || grep -q semver-major <<< "$types"; then
+            echo "Leaving this PR for a review"
+          else
+            gh pr merge "$PR" --auto --squash
+          fi
